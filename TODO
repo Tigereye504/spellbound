@@ -1,7 +1,3 @@
-
-Minor Bugs:
-Missing particle effects from Tethered status
-
 Improvements:
 Flesh wound feels... off currently. Maybe instead of taking all absorption away at once, Bravados instead should serve as a slow absorption decay?
 Shielded feels off with one high-level instance. consider implementing layered shield recovery system.
