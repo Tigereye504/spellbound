@@ -23,11 +23,11 @@ public class AttractiveEnchantment extends SBEnchantment{
         return Enchantment.definition(
                 items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
                 items.getOrThrow(ItemTags.CHEST_ARMOR_ENCHANTABLE),
-                Spellbound.config.outburst.WEIGHT, //enchantment weight
-                Spellbound.config.outburst.HARD_CAP, //level cap
-                Enchantment.dynamicCost(Spellbound.config.outburst.BASE_POWER,Spellbound.config.outburst.POWER_PER_RANK), //minimum enchanting power to roll
-                Enchantment.dynamicCost(Spellbound.config.outburst.BASE_POWER+Spellbound.config.outburst.POWER_RANGE,Spellbound.config.outburst.POWER_PER_RANK), //maximum enchanting power to roll
-                Spellbound.config.outburst.ANVIL_COST, //level cost at anvil
+                Spellbound.config.attractive.WEIGHT, //enchantment weight
+                Spellbound.config.attractive.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.attractive.BASE_POWER,Spellbound.config.attractive.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.attractive.BASE_POWER+Spellbound.config.attractive.POWER_RANGE,Spellbound.config.attractive.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.attractive.ANVIL_COST, //level cost at anvil
                 EquipmentSlotGroup.ARMOR); //prefered slots
     }
 

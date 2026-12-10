@@ -1,15 +1,16 @@
 package net.tigereye.spellbound.blocks;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -50,25 +51,21 @@ public class CrateBlock extends BaseEntityBlock {
     }
 
     @Override
-    public void setPlacedBy(Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
-        if (world.getBlockEntity(pos) instanceof CrateBlockEntity crateBlockEntity) {
-            DataComponentMap components = itemStack.getComponents();
-            int crateQuality = components.getOrDefault(SBComponents.CRATE_QUALITY,0);
-            String crateDimension = components.getOrDefault(SBComponents.CRATE_DIMENSION,null);
-            crateBlockEntity.setQuality(crateQuality);
-            if(crateDimension != null){
-                crateBlockEntity.setDimension(ResourceLocation.parse(crateDimension));
-            }
-        }
-    }
-
-    @Override
     public BlockState playerWillDestroy(Level world, BlockPos pos, BlockState state, Player player) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
-        if (blockEntity instanceof CrateBlockEntity crateBlockEntity /*&& !EnchantmentHelper.hasSilkTouch(player.getMainHandItem())*/) {
+        if (blockEntity instanceof CrateBlockEntity crateBlockEntity && !hasSilkTouch(player.getMainHandItem())) {
             crateBlockEntity.spawnLoot(world, pos, player);
         }
         return super.playerWillDestroy(world, pos, state, player);
+    }
+
+    private static boolean hasSilkTouch(ItemStack stack) {
+        for (Holder<Enchantment> enchantment : stack.getEnchantments().keySet()) {
+            if (enchantment.is(Enchantments.SILK_TOUCH)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

@@ -1,12 +1,19 @@
+
 Minor Bugs:
-Crate interaction with Silk Touch removed for now.
 Missing particle effects from Tethered status
+
+Major Bugs:
+Universal has 5 levels - should have 1
+Launching has 5 levels - should have 2
+Vengeful has no effect
+
 
 Improvements:
 Flesh wound feels... off currently. Maybe instead of taking all absorption away at once, Bravados instead should serve as a slow absorption decay?
 Shielded feels off with one high-level instance. consider implementing layered shield recovery system.
 Change Outburst to be more like Vengeful.
 Total Last Gasp Rework. Massively buff.
+Add new sherds and smithing templates to crate pools
 
 Additions:
 Add Enlightened: On block break in darkness, create 'glowing air' block

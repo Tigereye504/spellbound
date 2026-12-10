@@ -316,15 +316,15 @@ public class WidenedEnchantment extends SBEnchantment {
                     new BlockHitResult(context.getClickLocation().add(blockOffset.getX(),blockOffset.getY(),blockOffset.getZ()),
                             context.getClickedFace(),blockPos,context.isInside()));
             BlockInWorld cachedBlockPosition = new BlockInWorld(newContext.getLevel(), blockPos, false);
-            if (playerEntity != null && (!playerEntity.getAbilities().mayBuild || !stack.canBreakBlockInAdventureMode(cachedBlockPosition))) {
-                return;
+            if (playerEntity != null && !playerEntity.getAbilities().mayBuild && !stack.canPlaceOnBlockInAdventureMode(cachedBlockPosition)) {
+                continue;
             }
             Item item = stack.getItem();
 
             if(Spellbound.DEBUG){
                 Block outputBlock = context.getLevel().getBlockState(newContext.getClickedPos()).getBlock();
-                Spellbound.LOGGER.info("Widened enchantment using "+stack.getHoverName().getString()+" on block "+outputBlock+" at ");
-                Spellbound.LOGGER.info("x = "+newContext.getClickedPos().getX()+" y = "+newContext.getClickedPos().getY()+" z = "+newContext.getClickedPos().getZ());
+                Spellbound.LOGGER.info("Widened enchantment using {} on block {} at ", stack.getHoverName().getString(), outputBlock);
+                Spellbound.LOGGER.info("x = {} y = {} z = {}", newContext.getClickedPos().getX(), newContext.getClickedPos().getY(), newContext.getClickedPos().getZ());
             }
             InteractionResult actionResult = item.useOn(newContext);
             if (playerEntity != null && actionResult.indicateItemUse()) {

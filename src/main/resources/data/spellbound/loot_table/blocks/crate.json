@@ -23,7 +23,17 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "spellbound:crate"
+          "name": "spellbound:crate",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "source": "block_entity",
+              "include": [
+                "spellbound:crate_quality",
+                "spellbound:crate_dimension"
+              ]
+            }
+          ]
         }
       ],
       "rolls": 1.0

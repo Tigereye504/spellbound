@@ -3,6 +3,7 @@ package net.tigereye.spellbound.blocks.entity;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceKey;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.tigereye.spellbound.Spellbound;
 import net.tigereye.spellbound.data.SunkenTreasure.SunkenTreasureManager;
+import net.tigereye.spellbound.registration.SBComponents;
 import net.tigereye.spellbound.registration.SBItems;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,6 +63,35 @@ public class CrateBlockEntity extends BlockEntity {
     }
     public void setDimension(ResourceLocation dimension){
         this.dimension = dimension;
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput componentInput) {
+        super.applyImplicitComponents(componentInput);
+        Integer crateQuality = componentInput.get(SBComponents.CRATE_QUALITY);
+        if (crateQuality != null) {
+            this.quality = crateQuality;
+        }
+        String crateDimension = componentInput.get(SBComponents.CRATE_DIMENSION);
+        if (crateDimension != null) {
+            this.dimension = ResourceLocation.tryParse(crateDimension);
+        }
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        builder.set(SBComponents.CRATE_QUALITY, quality);
+        if (dimension != null) {
+            builder.set(SBComponents.CRATE_DIMENSION, dimension.toString());
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag compoundTag) {
+        super.removeComponentsFromTag(compoundTag);
+        compoundTag.remove(LOOT_QUALITY_KEY);
+        compoundTag.remove(LOOT_DIMENSION_KEY);
     }
 
     @Override

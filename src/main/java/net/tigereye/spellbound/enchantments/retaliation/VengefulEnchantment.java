@@ -43,11 +43,11 @@ public class VengefulEnchantment extends SBEnchantment {
         return Enchantment.definition(
                 items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
                 items.getOrThrow(ItemTags.CHEST_ARMOR_ENCHANTABLE),
-                Spellbound.config.outburst.WEIGHT, //enchantment weight
-                Spellbound.config.outburst.HARD_CAP, //level cap
-                Enchantment.dynamicCost(Spellbound.config.outburst.BASE_POWER,Spellbound.config.outburst.POWER_PER_RANK), //minimum enchanting power to roll
-                Enchantment.dynamicCost(Spellbound.config.outburst.BASE_POWER+Spellbound.config.outburst.POWER_RANGE,Spellbound.config.outburst.POWER_PER_RANK), //maximum enchanting power to roll
-                Spellbound.config.outburst.ANVIL_COST, //level cost at anvil
+                Spellbound.config.vengeful.WEIGHT, //enchantment weight
+                Spellbound.config.vengeful.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.vengeful.BASE_POWER,Spellbound.config.vengeful.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.vengeful.BASE_POWER+Spellbound.config.vengeful.POWER_RANGE,Spellbound.config.vengeful.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.vengeful.ANVIL_COST, //level cost at anvil
                 EquipmentSlotGroup.ARMOR); //prefered slots
     }
     @Override
@@ -108,10 +108,11 @@ public class VengefulEnchantment extends SBEnchantment {
     }
 
     private boolean isVengeanceReady(ItemStack itemStack, Entity target){
-        if(itemStack.has(SBComponents.VENGEFUL_GRUDGES)){
+        if(!itemStack.has(SBComponents.VENGEFUL_GRUDGES)){
             return false;
         }
         VengenceComponent grudges = itemStack.get(SBComponents.VENGEFUL_GRUDGES);
+        assert grudges != null;
         String targetUUID = target.getStringUUID();
         float damage = grudges.getGrudge(targetUUID);
         return damage > getMinimumDamage(SBEnchantmentHelper.getLevel(SBEnchantments.VENGEFUL,itemStack));

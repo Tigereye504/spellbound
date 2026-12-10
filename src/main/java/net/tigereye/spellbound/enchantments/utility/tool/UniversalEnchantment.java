@@ -28,11 +28,11 @@ public class UniversalEnchantment extends SBEnchantment{
     public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
         return Enchantment.definition(
                 items.getOrThrow(ItemTags.MINING_ENCHANTABLE),
-                Spellbound.config.acceleration.WEIGHT, //enchantment weight
-                Spellbound.config.acceleration.HARD_CAP, //level cap
-                Enchantment.dynamicCost(Spellbound.config.acceleration.BASE_POWER,Spellbound.config.acceleration.POWER_PER_RANK), //minimum enchanting power to roll
-                Enchantment.dynamicCost(Spellbound.config.acceleration.BASE_POWER+Spellbound.config.acceleration.POWER_RANGE,Spellbound.config.acceleration.POWER_PER_RANK), //maximum enchanting power to roll
-                Spellbound.config.acceleration.ANVIL_COST, //level cost at anvil
+                Spellbound.config.universal.WEIGHT, //enchantment weight
+                Spellbound.config.universal.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.universal.BASE_POWER,Spellbound.config.universal.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.universal.BASE_POWER+Spellbound.config.universal.POWER_RANGE,Spellbound.config.universal.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.universal.ANVIL_COST, //level cost at anvil
                 EquipmentSlotGroup.MAINHAND); //prefered slots
     }
     @Override

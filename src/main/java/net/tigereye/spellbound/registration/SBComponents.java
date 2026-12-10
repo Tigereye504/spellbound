@@ -56,7 +56,7 @@ public class SBComponents {
         BUFFERED_TIME = register(BufferedEnchantment.BUFFER_TIME_KEY,
                 (builder) -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
         CRATE_QUALITY = register(CrateBlockEntity.LOOT_QUALITY_KEY,
-                (builder) -> builder.persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
+                (builder) -> builder.persistent(ExtraCodecs.NON_NEGATIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT));
         CRATE_DIMENSION = register(CrateBlockEntity.LOOT_DIMENSION_KEY,
                 (builder) -> builder.persistent(ExtraCodecs.ESCAPED_STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
         ROCK_COLECTION = register(RockCollectingEnchantment.ROCK_COLLECTOR_KEY,

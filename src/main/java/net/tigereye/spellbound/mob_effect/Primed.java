@@ -30,6 +30,9 @@ public class Primed extends SBStatusEffect{
 
     @Override
     public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+        if(entity == null){
+            return true;
+        }
         if(entity.level() instanceof ServerLevel sLevel){
             UUID ownerUuid = ((SpellboundLivingEntity) entity).spellbound$getLastPrimer();
             Entity owner = sLevel.getEntity(ownerUuid);

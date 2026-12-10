@@ -28,11 +28,11 @@ public class TetheringEnchantment extends SBEnchantment {
         return Enchantment.definition(
                 items.getOrThrow(ItemTags.WEAPON_ENCHANTABLE),
                 items.getOrThrow(ItemTags.TRIDENT_ENCHANTABLE),
-                Spellbound.config.airline.WEIGHT, //enchantment weight
-                Spellbound.config.airline.HARD_CAP, //level cap
-                Enchantment.dynamicCost(Spellbound.config.airline.BASE_POWER,Spellbound.config.airline.POWER_PER_RANK), //minimum enchanting power to roll
-                Enchantment.dynamicCost(Spellbound.config.airline.BASE_POWER+Spellbound.config.airline.POWER_RANGE,Spellbound.config.airline.POWER_PER_RANK), //maximum enchanting power to roll
-                Spellbound.config.airline.ANVIL_COST, //level cost at anvil
+                Spellbound.config.tethering.WEIGHT, //enchantment weight
+                Spellbound.config.tethering.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.tethering.BASE_POWER,Spellbound.config.tethering.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.tethering.BASE_POWER+Spellbound.config.tethering.POWER_RANGE,Spellbound.config.tethering.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.tethering.ANVIL_COST, //level cost at anvil
                 EquipmentSlotGroup.MAINHAND); //prefered slots
     }
     @Override

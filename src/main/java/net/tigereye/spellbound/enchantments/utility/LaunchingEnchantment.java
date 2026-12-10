@@ -23,11 +23,11 @@ public class LaunchingEnchantment extends SBEnchantment{
     public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
         return Enchantment.definition(
                 items.getOrThrow(SBTags.ALL_WEAPONS_ENCHANTABLE),
-                Spellbound.config.airline.WEIGHT, //enchantment weight
-                Spellbound.config.airline.HARD_CAP, //level cap
-                Enchantment.dynamicCost(Spellbound.config.airline.BASE_POWER,Spellbound.config.airline.POWER_PER_RANK), //minimum enchanting power to roll
-                Enchantment.dynamicCost(Spellbound.config.airline.BASE_POWER+Spellbound.config.airline.POWER_RANGE,Spellbound.config.airline.POWER_PER_RANK), //maximum enchanting power to roll
-                Spellbound.config.airline.ANVIL_COST, //level cost at anvil
+                Spellbound.config.launching.WEIGHT, //enchantment weight
+                Spellbound.config.launching.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.launching.BASE_POWER,Spellbound.config.launching.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.launching.BASE_POWER+Spellbound.config.launching.POWER_RANGE,Spellbound.config.launching.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.launching.ANVIL_COST, //level cost at anvil
                 EquipmentSlotGroup.MAINHAND); //prefered slots
     }
     @Override

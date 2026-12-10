@@ -219,9 +219,9 @@ public abstract class LivingEntityMixin extends Entity implements SpellboundLivi
     }
     public boolean spellbound$shouldDisplayShielded(){return this.entityData.get(SHIELDED);}
     
-    public void spellbound$setLastPrimer(UUID uuid){this.entityData.set(LAST_PRIMER,Optional.of(uuid));}
+    public void spellbound$setLastPrimer(UUID uuid){this.entityData.set(LAST_PRIMER,Optional.ofNullable(uuid));}
     public UUID spellbound$getLastPrimer(){return this.entityData.get(LAST_PRIMER).orElse(null);}
     
-    public void spellbound$setLastTether(UUID uuid){this.entityData.set(LAST_TETHER,Optional.of(uuid));}
+    public void spellbound$setLastTether(UUID uuid){this.entityData.set(LAST_TETHER,Optional.ofNullable(uuid));}
     public UUID spellbound$getLastTether(){return this.entityData.get(LAST_TETHER).orElse(null);}
 }
