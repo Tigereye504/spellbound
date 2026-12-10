@@ -1,33 +1,33 @@
 {
     "parent": "minecraft:recipes/root",
     "rewards": {
-      "recipes": [
-        "spellbound:diamond_from_shards",
-        "spellbound:shards_from_diamond"
-      ]
+        "recipes": [
+            "spellbound:diamond_from_shards",
+            "spellbound:shards_from_diamond"
+        ]
     },
     "criteria": {
-      "has_diamond_shard": {
-        "trigger": "minecraft:inventory_changed",
-        "conditions": {
-          "items": [
-            {
-              "item": "spellbound:diamond_shard"
+        "has_diamond_shard": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": "spellbound:diamond_shard"
+                    }
+                ]
             }
-          ]
+        },
+        "has_the_recipe": {
+            "trigger": "minecraft:recipe_unlocked",
+            "conditions": {
+                "recipe": "spellbound:diamond_from_shards"
+            }
         }
-      },
-      "has_the_recipe": {
-        "trigger": "minecraft:recipe_unlocked",
-        "conditions": {
-          "recipe": "spellbound:diamond_from_shards"
-        }
-      }
     },
     "requirements": [
-      [
-        "has_diamond_shard",
-        "has_the_recipe"
-      ]
+        [
+            "has_diamond_shard",
+            "has_the_recipe"
+        ]
     ]
-  }
+}

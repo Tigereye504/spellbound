@@ -8,7 +8,7 @@
       "minecraft:chests/village/village_savanna_house",
       "minecraft:chests/village/village_snowy_house",
       "minecraft:chests/village/village_taiga_house",
-      "minecraft:chests/village/spawn_bonus_chest"
+      "minecraft:chests/spawn_bonus_chest"
     ],
     "quality": 0,
     "weight": 6,
