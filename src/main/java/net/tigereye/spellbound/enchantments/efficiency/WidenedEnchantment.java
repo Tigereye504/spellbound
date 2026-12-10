@@ -163,21 +163,21 @@ public class WidenedEnchantment extends SBEnchantment {
         return positions;
     }
 
-    private Set<BlockPos> getMatchingBlocks(Set<BlockPos> positions, Level world, BlockState state, BlockPos origin, ItemStack tool){
+    private Set<BlockPos> getMatchingBlocks(Set<BlockPos> positions, Level world, BlockState firstMinedState, BlockPos origin, ItemStack tool){
         positions= new HashSet<>(positions);
         positions.removeIf((blockPos) -> {
             boolean MismatchedBlock;
             if(Spellbound.config.widened.REQUIRE_EXACT_MATCHING_BLOCK){
-                MismatchedBlock = (world.getBlockState(blockPos).getBlock() != state.getBlock());
+                MismatchedBlock = (world.getBlockState(blockPos).getBlock() != firstMinedState.getBlock());
             }
             else{
                 BlockState targetState = world.getBlockState(blockPos);
-                float targetHardness = targetState.getDestroySpeed(world,blockPos);
-                float hardnessDifference = state.getDestroySpeed(world,origin) - targetHardness;
+                float targetsHardness = targetState.getDestroySpeed(world,blockPos);
+                float hardnessGain = targetsHardness - firstMinedState.getDestroySpeed(world,origin);
                 MismatchedBlock = !(Spellbound.config.widened.ALLOW_UNSUITABLE_TOOL || tool.isCorrectToolForDrops(targetState))
-                        || targetHardness == 0
-                        || hardnessDifference < Spellbound.config.widened.MAXIMUM_HARDNESS_GAIN
-                        || hardnessDifference > Spellbound.config.widened.MAXIMUM_HARDNESS_LOSS;
+                        || targetsHardness == 0
+                        || hardnessGain > Spellbound.config.widened.MAXIMUM_HARDNESS_GAIN
+                        || hardnessGain < Spellbound.config.widened.MAXIMUM_HARDNESS_LOSS;
             }return MismatchedBlock;
         });
         return positions;

@@ -105,7 +105,7 @@ public class DyingEffect extends SBStatusEffect{
             int duration = player.getEffect(SBStatusEffects.DYING).getDuration();
             int amplifier = player.getEffect(SBStatusEffects.DYING).getAmplifier();
             float opacity;
-            if(duration == Spellbound.config.lastGasp.SECONDS_TO_DIE){
+            if(duration == Spellbound.config.lastGasp.SECONDS_TO_DIE*20){
                 opacity = .5f;
             }
             else{
