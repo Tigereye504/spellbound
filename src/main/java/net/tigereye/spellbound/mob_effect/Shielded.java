@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.mob_effect;
 
+import net.minecraft.client.DeltaTracker;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -24,7 +25,7 @@ import java.util.List;
 
 public class Shielded extends SBStatusEffect{
 
-    public static final ResourceLocation SHIELDED_HEART = new ResourceLocation(Spellbound.MODID,"textures/gui/shielded_heart.png");
+    public static final ResourceLocation SHIELDED_HEART = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"textures/gui/shielded_heart.png");
 
     public Shielded(){
         super(MobEffectCategory.BENEFICIAL, 0x7CB5C6);
@@ -66,7 +67,7 @@ public class Shielded extends SBStatusEffect{
         return 0;
     }
 
-    public static void renderShields(GuiGraphics drawContext, float delta){
+    public static void renderShields(GuiGraphics drawContext, DeltaTracker delta){
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         if(player != null && !(player.isCreative() || player.isSpectator())) {

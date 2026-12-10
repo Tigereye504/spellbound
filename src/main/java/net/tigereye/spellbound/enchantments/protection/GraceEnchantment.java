@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.enchantments.protection;
 
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
@@ -20,7 +21,7 @@ import net.tigereye.spellbound.util.SBEnchantmentHelper;
 import net.tigereye.spellbound.util.SpellboundUtil;
 
 public class GraceEnchantment extends SBEnchantment{
-    public static final ResourceLocation GRACE_ARMOR = new ResourceLocation(Spellbound.MODID,"textures/gui/grace_armor.png");
+    public static final ResourceLocation GRACE_ARMOR = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"textures/gui/grace_armor.png");
     public GraceEnchantment() {
         super(definition(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE,
             Spellbound.config.grace.WEIGHT, //enchantment weight
@@ -52,7 +53,7 @@ public class GraceEnchantment extends SBEnchantment{
         return magnitude * (1+(level*Spellbound.config.grace.IFRAME_MAGNITUDE_PER_LEVEL));
     }
 
-    public static void renderArmor(GuiGraphics drawContext, float delta){
+    public static void renderArmor(GuiGraphics drawContext, DeltaTracker delta){
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         if(player != null && !(player.isCreative() || player.isSpectator())) {

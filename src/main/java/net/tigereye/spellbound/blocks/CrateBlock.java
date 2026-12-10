@@ -57,7 +57,7 @@ public class CrateBlock extends BaseEntityBlock {
             String crateDimension = components.getOrDefault(SBComponents.CRATE_DIMENSION,null);
             crateBlockEntity.setQuality(crateQuality);
             if(crateDimension != null){
-                crateBlockEntity.setDimension(new ResourceLocation(crateDimension));
+                crateBlockEntity.setDimension(ResourceLocation.parse(crateDimension));
             }
         }
     }
@@ -79,7 +79,7 @@ public class CrateBlock extends BaseEntityBlock {
 
         tooltip.add(Component.translatable("crate.spellbound.quality"+crateQuality));
         if(crateDimension != null) {
-            ResourceLocation dimension = new ResourceLocation(crateDimension);
+            ResourceLocation dimension = ResourceLocation.parse(crateDimension);
             tooltip.add(Component.translatable("crate.dimension."+dimension.toLanguageKey()));
         }
     }

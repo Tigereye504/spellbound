@@ -23,14 +23,14 @@ public class SBStatusEffects {
 
 
     public static void register(){
-        BRAVADOS = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, new ResourceLocation(Spellbound.MODID, "bravados"), new Bravados());
-        DYING = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, new ResourceLocation(Spellbound.MODID, "dying"), new DyingEffect());
-        GREEN_SPARKLES = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, new ResourceLocation(Spellbound.MODID, "green_sparkles"), new GreenSparkles());
-        HOVERING = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, new ResourceLocation(Spellbound.MODID, "hovering"), new Hovering());
-        PESTILENCE = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, new ResourceLocation(Spellbound.MODID, "pestilence"), new PestilenceEffect());
-        PRIMED = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, new ResourceLocation(Spellbound.MODID, "primed"), new Primed());
-        SHIELDS_DOWN = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, new ResourceLocation(Spellbound.MODID, "shields_down"), new ShieldsDown());
-        SHIELDED = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, new ResourceLocation(Spellbound.MODID, "shielded"), new Shielded());
-        TETHERED = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, new ResourceLocation(Spellbound.MODID, "tethered"), new Tethered());
+        BRAVADOS = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "bravados"), new Bravados());
+        DYING = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "dying"), new DyingEffect());
+        GREEN_SPARKLES = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "green_sparkles"), new GreenSparkles());
+        HOVERING = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "hovering"), new Hovering());
+        PESTILENCE = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "pestilence"), new PestilenceEffect());
+        PRIMED = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "primed"), new Primed());
+        SHIELDS_DOWN = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "shields_down"), new ShieldsDown());
+        SHIELDED = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "shielded"), new Shielded());
+        TETHERED = Registry.registerForHolder(BuiltInRegistries.MOB_EFFECT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "tethered"), new Tethered());
     }
 }

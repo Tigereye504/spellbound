@@ -14,8 +14,8 @@ public class ChilledSerializer {
         }
 
         ChilledData chilledData = new ChilledData();
-        chilledData.block = new ResourceLocation(chilledJson.block);
-        chilledData.result = new ResourceLocation(chilledJson.result);
+        chilledData.block = ResourceLocation.parse(chilledJson.block);
+        chilledData.result = ResourceLocation.parse(chilledJson.result);
         return chilledData;
     }
 }

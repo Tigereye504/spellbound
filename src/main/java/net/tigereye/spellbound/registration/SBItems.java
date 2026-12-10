@@ -31,20 +31,20 @@ public class SBItems {
 
     public static final BlockEntityType<CrateBlockEntity> CRATE_BLOCK_ENTITY = Registry.register(
             BuiltInRegistries.BLOCK_ENTITY_TYPE,
-            new ResourceLocation(Spellbound.MODID, "crate_block_entity"),
+            ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "crate_block_entity"),
             BlockEntityType.Builder.of(CrateBlockEntity::new, CRATE).build(null)
     );
     public static void register() {
-        Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(Spellbound.MODID, "bag_of_rocks"), BAG_OF_ROCKS);
-        Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(Spellbound.MODID, "bag_of_trophies"), BAG_OF_TROPHIES);
-        Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(Spellbound.MODID, "iron_pebble"), IRON_PEBBLE);
-        Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(Spellbound.MODID, "copper_pebble"), COPPER_PEBBLE);
-        Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(Spellbound.MODID, "gold_pebble"), GOLD_PEBBLE);
-        Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(Spellbound.MODID, "diamond_shard"), DIAMOND_SHARD);
-        Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(Spellbound.MODID, "emerald_shard"), EMERALD_SHARD);
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "bag_of_rocks"), BAG_OF_ROCKS);
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "bag_of_trophies"), BAG_OF_TROPHIES);
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "iron_pebble"), IRON_PEBBLE);
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "copper_pebble"), COPPER_PEBBLE);
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "gold_pebble"), GOLD_PEBBLE);
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "diamond_shard"), DIAMOND_SHARD);
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "emerald_shard"), EMERALD_SHARD);
         //Registry.register(Registry.ITEM, new Identifier(Spellbound.MODID, "ancient_shard"), ANCIENT_SHARD);
-        Registry.register(BuiltInRegistries.BLOCK, new ResourceLocation(Spellbound.MODID, "crate"), CRATE);
-        Registry.register(BuiltInRegistries.ITEM, new ResourceLocation(Spellbound.MODID, "crate"), new BlockItem(CRATE, new Item.Properties().stacksTo(64)));
+        Registry.register(BuiltInRegistries.BLOCK, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "crate"), CRATE);
+        Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "crate"), new BlockItem(CRATE, new Item.Properties().stacksTo(64)));
 
         registerItemGroups();
     }

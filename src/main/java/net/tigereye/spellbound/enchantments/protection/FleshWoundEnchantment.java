@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.enchantments.protection;
 
+import net.minecraft.client.DeltaTracker;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -28,8 +29,8 @@ import java.util.UUID;
 
 public class FleshWoundEnchantment extends SBEnchantment{
     private static final int PRIORITY = -1;
-    public static final ResourceLocation FLESH_WOUND_BREAKPOINT = new ResourceLocation(Spellbound.MODID,"textures/gui/flesh_wound_breakpoint.png");
-    private static final UUID FLESH_WOUND_ID = UUID.fromString("b5198866-4f45-41cb-b867-0789486328e5");
+    public static final ResourceLocation FLESH_WOUND_BREAKPOINT = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"textures/gui/flesh_wound_breakpoint.png");
+    private static final ResourceLocation FLESH_WOUND_ID = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "flesh_wound_max_absorption");
 
     public FleshWoundEnchantment() {
         super(definition(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE,
@@ -93,7 +94,7 @@ public class FleshWoundEnchantment extends SBEnchantment{
     public void onEquipmentChangeOnce(int oldLevel, int newLevel, ItemStack oldItem, ItemStack newItem, LivingEntity entity){
         AttributeInstance att = entity.getAttribute(Attributes.MAX_ABSORPTION);
         if(att != null) {
-            AttributeModifier mod = new AttributeModifier(FLESH_WOUND_ID, "SpellboundFleshWoundMaxAbsorption",
+            AttributeModifier mod = new AttributeModifier(FLESH_WOUND_ID,
                     SBEnchantmentHelper.getSpellboundEnchantmentAmountCorrectlyWorn(entity.getAllSlots(),SBEnchantments.FLESH_WOUND,entity)
                             *Spellbound.config.fleshWound.ABSORPTION_RATIO_PER_RANK*entity.getMaxHealth()
                     ,AttributeModifier.Operation.ADD_VALUE);
@@ -138,7 +139,7 @@ public class FleshWoundEnchantment extends SBEnchantment{
         return total;
     }
 
-    public static void renderBreakpoints(GuiGraphics drawContext, float delta){
+    public static void renderBreakpoints(GuiGraphics drawContext, DeltaTracker delta){
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         if(player != null && !(player.isCreative() || player.isSpectator())) {

@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.enchantments.protection;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,7 +24,7 @@ import java.util.UUID;
 
 public class GoldskinEnchantment extends SBEnchantment{
     private static final int PRIORITY = -1;
-    private static final UUID GOLDSKIN_ID = UUID.fromString("ed0034c7-a983-40b3-ace0-f361d332c9a7");
+    private static final ResourceLocation GOLDSKIN_ID = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "goldskin_max_absorption");
 
     public GoldskinEnchantment() {
         super(definition(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE,
@@ -55,7 +56,7 @@ public class GoldskinEnchantment extends SBEnchantment{
         }
         AttributeInstance att = entity.getAttribute(Attributes.MAX_ABSORPTION);
         if(att != null) {
-            AttributeModifier mod = new AttributeModifier(GOLDSKIN_ID, "SpellboundGoldskinMaxAbsorption",
+            AttributeModifier mod = new AttributeModifier(GOLDSKIN_ID,
                     this.calculateMaxAbsorption(entity)
                     ,AttributeModifier.Operation.ADD_VALUE);
             SpellboundUtil.ReplaceAttributeModifier(att, mod);

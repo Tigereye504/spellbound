@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.enchantments.protection;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +19,7 @@ import java.util.UUID;
 
 public class HeartyEnchantment extends SBEnchantment{
 
-    private static final UUID HEARTY_ID = UUID.fromString("94e1b6fd-beb6-4163-9beb-904374c69857");
+    private static final ResourceLocation HEARTY_ID = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "hearty_max_health");
 
     public HeartyEnchantment() {
         super(definition(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE,
@@ -45,7 +46,7 @@ public class HeartyEnchantment extends SBEnchantment{
     public void onEquipmentChangeOnce(int oldLevel, int newLevel, ItemStack oldItem, ItemStack newItem, LivingEntity entity){
         AttributeInstance att = entity.getAttribute(Attributes.MAX_HEALTH);
         if(att != null) {
-            AttributeModifier mod = new AttributeModifier(HEARTY_ID, "SpellboundHeartyMaxHP",
+            AttributeModifier mod = new AttributeModifier(HEARTY_ID,
                     (SBEnchantmentHelper.getSpellboundEnchantmentAmountCorrectlyWorn(entity.getAllSlots(),SBEnchantments.HEARTY,entity)*Spellbound.config.hearty.HEALTH_FACTOR_PER_LEVEL)+
                             (SBEnchantmentHelper.countSpellboundEnchantmentInstancesCorrectlyWorn(entity.getAllSlots(),SBEnchantments.HEARTY,entity)*Spellbound.config.hearty.HEALTH_FACTOR_BASE)
                             ,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);

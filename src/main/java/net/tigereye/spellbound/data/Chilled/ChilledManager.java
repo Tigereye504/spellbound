@@ -23,7 +23,7 @@ public class ChilledManager implements SimpleSynchronousResourceReloadListener {
 
     @Override
     public ResourceLocation getFabricId() {
-        return new ResourceLocation(Spellbound.MODID, RESOURCE_LOCATION);
+        return ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, RESOURCE_LOCATION);
     }
 
     @Override

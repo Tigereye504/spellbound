@@ -67,7 +67,7 @@ public class CrateBlockEntity extends BlockEntity {
     public void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
         super.loadAdditional(compoundTag,provider);
         if (compoundTag.contains(LOOT_DIMENSION_KEY, Tag.TAG_STRING)) {
-            this.dimension = new ResourceLocation(compoundTag.getString(LOOT_DIMENSION_KEY));
+            this.dimension = ResourceLocation.parse(compoundTag.getString(LOOT_DIMENSION_KEY));
         }
         if (compoundTag.contains(LOOT_QUALITY_KEY, Tag.TAG_INT)) {
             this.quality = compoundTag.getInt(LOOT_QUALITY_KEY);

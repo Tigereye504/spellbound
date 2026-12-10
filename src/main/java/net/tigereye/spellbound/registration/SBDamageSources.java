@@ -11,9 +11,9 @@ import net.tigereye.spellbound.Spellbound;
 import org.jetbrains.annotations.Nullable;
 
 public class SBDamageSources {
-    public static final ResourceKey<DamageType> INFIDELITY = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Spellbound.MODID,"infidelity"));
-    public static final ResourceKey<DamageType>  PESTILENCE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Spellbound.MODID,"pestilence"));
-    public static final ResourceKey<DamageType> VENGEANCE = ResourceKey.create(Registries.DAMAGE_TYPE, new ResourceLocation(Spellbound.MODID,"vengeance"));
+    public static final ResourceKey<DamageType> INFIDELITY = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"infidelity"));
+    public static final ResourceKey<DamageType>  PESTILENCE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"pestilence"));
+    public static final ResourceKey<DamageType> VENGEANCE = ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"vengeance"));
 
     public static DamageSource of(Level world, ResourceKey<DamageType> key) {
         return new DamageSource(world.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(key));

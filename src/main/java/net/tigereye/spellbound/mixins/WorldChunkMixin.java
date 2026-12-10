@@ -67,7 +67,7 @@ public class WorldChunkMixin extends ChunkAccess {
 
     }
     @Shadow
-    public ChunkStatus getStatus() {
+    public ChunkStatus getPersistedStatus() {
         return null;
     }
     @Shadow

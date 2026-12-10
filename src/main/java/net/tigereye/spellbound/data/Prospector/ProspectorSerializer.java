@@ -15,7 +15,7 @@ public class ProspectorSerializer {
 
 
         ProspectorData prospectorData = new ProspectorData();
-        prospectorData.treasure = new ResourceLocation(prospectorJson.treasure);
+        prospectorData.treasure = ResourceLocation.parse(prospectorJson.treasure);
         prospectorData.frequency = prospectorJson.frequency;
 
         if (prospectorJson.material != null){
@@ -26,7 +26,7 @@ public class ProspectorSerializer {
             else{
                 prospectorData.materialIsTag = false;
             }
-            prospectorData.material = new ResourceLocation(prospectorJson.material);
+            prospectorData.material = ResourceLocation.parse(prospectorJson.material);
         }
 
         return prospectorData;

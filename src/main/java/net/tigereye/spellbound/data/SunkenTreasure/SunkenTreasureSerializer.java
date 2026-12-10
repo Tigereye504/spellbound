@@ -34,7 +34,7 @@ public class SunkenTreasureSerializer {
                     sunkenTreasureJson.dimensionList) {
                 ++i;
                 try {
-                    if(!dimensionList.add(new ResourceLocation(entry.getAsString()))){
+                    if(!dimensionList.add(ResourceLocation.parse(entry.getAsString()))){
                         Spellbound.LOGGER.warn("Sunken Treasure entry "+id+": Duplicate dimension identifier no. " + i);
                     }
                 } catch (Exception e) {
@@ -56,7 +56,7 @@ public class SunkenTreasureSerializer {
 
             try {
                 //WARNING: if sunken treasure breaks this line might be why
-                treasureMap.put(ResourceKey.create(Registries.LOOT_TABLE, new ResourceLocation(entry.getAsString())),sunkenTreasureData);
+                treasureMap.put(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(entry.getAsString())),sunkenTreasureData);
             } catch (Exception e) {
                 Spellbound.LOGGER.error("Sunken Treasure entry "+id+": Error parsing lootTable identifier no. " + i);
             }

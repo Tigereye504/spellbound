@@ -149,7 +149,7 @@ public class SBEnchantments {
     }
 
     public static void register(String name, SBEnchantment enchantment){
-        Registry.register(BuiltInRegistries.ENCHANTMENT,new ResourceLocation(Spellbound.MODID, name), enchantment);
+        Registry.register(BuiltInRegistries.ENCHANTMENT,ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, name), enchantment);
         SBEnchantmentList.add(enchantment);
     }
 }

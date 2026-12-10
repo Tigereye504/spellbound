@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.mob_effect;
 
+import net.minecraft.client.DeltaTracker;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,8 +21,8 @@ import java.util.UUID;
 
 public class DyingEffect extends SBStatusEffect{
 
-    public static final UUID DYING_HEATLH_ID = UUID.fromString("82d14a4a-b87f-45c7-a4b9-054a7357730b");
-    private static final ResourceLocation DYING_OVERLAY = new ResourceLocation("textures/gui/dying_overlay.png");
+    public static final ResourceLocation DYING_HEATLH_ID = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "dying_max_health");
+    private static final ResourceLocation DYING_OVERLAY = ResourceLocation.withDefaultNamespace("textures/gui/dying_overlay.png");
 
     public DyingEffect(){
         super(MobEffectCategory.HARMFUL, 0xFF0000);
@@ -80,7 +81,7 @@ public class DyingEffect extends SBStatusEffect{
     public static void UpdateDyingModifier(LivingEntity entity, double newValue)
     {
         AttributeInstance att = entity.getAttribute(Attributes.MAX_HEALTH);
-        AttributeModifier mod = new AttributeModifier(DYING_HEATLH_ID, "SpellboundDyingMaxHP",
+        AttributeModifier mod = new AttributeModifier(DYING_HEATLH_ID,
                 newValue
                 , AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         //removes any existing mod and replaces it with the updated one.
@@ -94,7 +95,7 @@ public class DyingEffect extends SBStatusEffect{
         }
     }
 
-    public static void renderDyingOverlay(GuiGraphics context, float delta){
+    public static void renderDyingOverlay(GuiGraphics context, DeltaTracker delta){
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         if(player != null && player.hasEffect(SBStatusEffects.DYING)) {

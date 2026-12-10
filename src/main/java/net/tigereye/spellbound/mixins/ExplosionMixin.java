@@ -10,7 +10,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.enchantment.ProtectionEnchantment;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
@@ -139,11 +139,10 @@ public class ExplosionMixin implements SpellboundExplosion {
                      entity.hurt(this.damageSource, this.damageCalculator.getEntityDamageAmount((Explosion)(Object)this, entity));
                   }
 
-                  double aa = ((double)1.0F - v) * (double)getSeenPercent(vec3, entity);
+                  double aa = ((double)1.0F - v) * (double)getSeenPercent(vec3, entity) * (double)this.damageCalculator.getKnockbackMultiplier(entity);
                   double ab;
-                  if (entity instanceof LivingEntity) {
-                     LivingEntity livingEntity = (LivingEntity)entity;
-                     ab = ProtectionEnchantment.getExplosionKnockbackAfterDampener(livingEntity, aa);
+                  if (entity instanceof LivingEntity livingEntity) {
+                     ab = aa * (1.0 - livingEntity.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE));
                   } else {
                      ab = aa;
                   }
@@ -159,6 +158,8 @@ public class ExplosionMixin implements SpellboundExplosion {
                         this.hitPlayers.put(player, vec32);
                      }
                   }
+
+                  entity.onExplosionHit(this.source);
                }
             }
          }

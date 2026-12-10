@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.enchantments.protection;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,7 +19,7 @@ import java.util.UUID;
 
 public class DeathWishEnchantment extends SBEnchantment{
 
-    private static final UUID DEATH_WISH_ID = UUID.fromString("d25ab5b2-455f-4825-9424-776e3f054b41");
+    private static final ResourceLocation DEATH_WISH_ID = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "death_wish_damage");
 
     public DeathWishEnchantment() {
         super(definition(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE,
@@ -45,7 +46,7 @@ public class DeathWishEnchantment extends SBEnchantment{
     public void onEquipmentChangeOnce(int oldLevel, int newLevel, ItemStack oldItem, ItemStack newItem, LivingEntity entity){
         AttributeInstance att = entity.getAttribute(Attributes.ATTACK_DAMAGE);
         if(att != null) {
-            AttributeModifier mod = new AttributeModifier(DEATH_WISH_ID, "SpellboundDeathWishDamage",
+            AttributeModifier mod = new AttributeModifier(DEATH_WISH_ID,
                     (SBEnchantmentHelper.getSpellboundEnchantmentAmountCorrectlyWorn(entity.getAllSlots(),SBEnchantments.DEATH_WISH,entity)*Spellbound.config.deathWish.DAMAGE_FACTOR_PER_LEVEL)+
                             (SBEnchantmentHelper.countSpellboundEnchantmentInstancesCorrectlyWorn(entity.getAllSlots(),SBEnchantments.DEATH_WISH,entity)*Spellbound.config.deathWish.DAMAGE_FACTOR_BASE)
                             ,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
