@@ -1,0 +1,22 @@
+{
+  "anvil_cost": 2,
+  "description": {
+    "translate": "enchantment.spellbound.jousting"
+  },
+  "exclusive_set": "#spellbound:exclusive_set/damage",
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 16
+  },
+  "max_level": 3,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 16
+  },
+  "primary_items": "#minecraft:enchantable/trident",
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "#spellbound:enchantable/jousting",
+  "weight": 5
+}

@@ -1,0 +1,14 @@
+{
+  "values": [
+    "#spellbound:utility",
+    "minecraft:knockback",
+    "minecraft:punch",
+    "minecraft:riptide",
+    "minecraft:channeling",
+    "minecraft:frost_walker",
+    "minecraft:soul_speed",
+    "minecraft:aqua_affinity",
+    "#minecraft:exclusive_set/riptide",
+    "#minecraft:exclusive_set/boots"
+  ]
+}

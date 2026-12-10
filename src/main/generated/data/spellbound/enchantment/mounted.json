@@ -1,0 +1,21 @@
+{
+  "anvil_cost": 4,
+  "description": {
+    "translate": "enchantment.spellbound.mounted"
+  },
+  "exclusive_set": "#spellbound:exclusive_set/damage",
+  "max_cost": {
+    "base": 51,
+    "per_level_above_first": 8
+  },
+  "max_level": 5,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 8
+  },
+  "slots": [
+    "mainhand"
+  ],
+  "supported_items": "#spellbound:enchantable/all_weapons",
+  "weight": 2
+}
