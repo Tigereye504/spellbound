@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.efficiency;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -28,14 +32,19 @@ public class RockCollectingEnchantment extends SBEnchantment{
     public static final String ROCK_COLLECTOR_KEY = Spellbound.MODID+":rock_collector";
     public static final String UNIQUE_ROCK_COUNT_KEY = Spellbound.MODID+":unique_rock_count";
     public RockCollectingEnchantment() {
-        super(definition(ItemTags.MINING_ENCHANTABLE,
-            Spellbound.config.rockCollector.WEIGHT, //enchantment weight
-            Spellbound.config.rockCollector.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.rockCollector.BASE_POWER,Spellbound.config.rockCollector.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.rockCollector.BASE_POWER+Spellbound.config.rockCollector.POWER_RANGE,Spellbound.config.rockCollector.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.rockCollector.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.MINING_ENCHANTABLE),
+                Spellbound.config.rockCollector.WEIGHT, //enchantment weight
+                Spellbound.config.rockCollector.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.rockCollector.BASE_POWER,Spellbound.config.rockCollector.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.rockCollector.BASE_POWER+Spellbound.config.rockCollector.POWER_RANGE,Spellbound.config.rockCollector.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.rockCollector.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
 
     @Override
@@ -43,7 +52,7 @@ public class RockCollectingEnchantment extends SBEnchantment{
     @Override
     public int getSoftLevelCap(){return Spellbound.config.rockCollector.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.rockCollector.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.rockCollector.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.rockCollector.IS_FOR_SALE;}
 

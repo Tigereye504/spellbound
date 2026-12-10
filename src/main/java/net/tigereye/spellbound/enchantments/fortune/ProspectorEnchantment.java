@@ -1,5 +1,8 @@
 package net.tigereye.spellbound.enchantments.fortune;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -27,14 +30,19 @@ import java.util.Map;
 public class ProspectorEnchantment extends SBEnchantment {
 
     public ProspectorEnchantment() {
-        super(definition(ItemTags.MINING_ENCHANTABLE,
-            Spellbound.config.prospector.WEIGHT, //enchantment weight
-            Spellbound.config.prospector.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.prospector.BASE_POWER,Spellbound.config.prospector.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.prospector.BASE_POWER+Spellbound.config.prospector.POWER_RANGE,Spellbound.config.prospector.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.prospector.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.MINING_ENCHANTABLE),
+                Spellbound.config.prospector.WEIGHT, //enchantment weight
+                Spellbound.config.prospector.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.prospector.BASE_POWER,Spellbound.config.prospector.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.prospector.BASE_POWER+Spellbound.config.prospector.POWER_RANGE,Spellbound.config.prospector.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.prospector.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
 
     @Override
@@ -42,7 +50,7 @@ public class ProspectorEnchantment extends SBEnchantment {
     @Override
     public int getSoftLevelCap(){return Spellbound.config.prospector.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.prospector.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.prospector.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.prospector.IS_FOR_SALE;}
     @Override

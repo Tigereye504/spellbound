@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.items;
 
+import net.tigereye.spellbound.util.SBEnchantmentHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -36,7 +37,7 @@ public class BagOfTrophies extends Item {
                 return InteractionResultHolder.consume(user.getItemInHand(hand));
             }
             for (ItemStack item : user.getHandSlots()) {
-                if (item != bagOfTrophies && EnchantmentHelper.getItemEnchantmentLevel(SBEnchantments.TROPHY_COLLECTING, item) > 0) {
+                if (item != bagOfTrophies && SBEnchantmentHelper.getLevel(SBEnchantments.TROPHY_COLLECTING, item) > 0) {
                     TrophyCollectionComponent baggedTrophies = bagOfTrophies.get(SBComponents.TROPHY_COLECTION);
                     //if the target doesn't have a Trophy collection component, give it the bag's collection.
                     if(!item.has(SBComponents.TROPHY_COLECTION)){

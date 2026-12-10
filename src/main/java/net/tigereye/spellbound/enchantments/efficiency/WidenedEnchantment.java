@@ -1,5 +1,8 @@
 package net.tigereye.spellbound.enchantments.efficiency;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -33,21 +36,26 @@ import java.util.Set;
 public class WidenedEnchantment extends SBEnchantment {
 
     public WidenedEnchantment() {
-        super(definition(ItemTags.MINING_ENCHANTABLE,
-            Spellbound.config.widened.WEIGHT, //enchantment weight
-            Spellbound.config.widened.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.widened.BASE_POWER,Spellbound.config.widened.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.widened.BASE_POWER+Spellbound.config.widened.POWER_RANGE,Spellbound.config.widened.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.widened.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.MINING_ENCHANTABLE),
+                Spellbound.config.widened.WEIGHT, //enchantment weight
+                Spellbound.config.widened.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.widened.BASE_POWER,Spellbound.config.widened.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.widened.BASE_POWER+Spellbound.config.widened.POWER_RANGE,Spellbound.config.widened.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.widened.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
 
     @Override
     public boolean isEnabled() {return Spellbound.config.widened.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.widened.SOFT_CAP;}
-    public boolean isTreasureOnly() {return Spellbound.config.widened.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.widened.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.widened.IS_FOR_SALE;}
 

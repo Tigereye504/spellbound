@@ -1,5 +1,8 @@
 package net.tigereye.spellbound.enchantments.lure;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,14 +35,19 @@ public class FisherOfMenEnchantment extends SBEnchantment {
     static int PRIORITY = 1;
 
     public FisherOfMenEnchantment() {
-        super(definition(ItemTags.FISHING_ENCHANTABLE,
-            Spellbound.config.fisherOfMen.WEIGHT, //enchantment weight
-            Spellbound.config.fisherOfMen.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.fisherOfMen.BASE_POWER,Spellbound.config.fisherOfMen.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.fisherOfMen.BASE_POWER+Spellbound.config.fisherOfMen.POWER_RANGE,Spellbound.config.fisherOfMen.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.fisherOfMen.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.FISHING_ENCHANTABLE),
+                Spellbound.config.fisherOfMen.WEIGHT, //enchantment weight
+                Spellbound.config.fisherOfMen.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.fisherOfMen.BASE_POWER,Spellbound.config.fisherOfMen.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.fisherOfMen.BASE_POWER+Spellbound.config.fisherOfMen.POWER_RANGE,Spellbound.config.fisherOfMen.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.fisherOfMen.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.fisherOfMen.ENABLED;}
@@ -48,14 +56,11 @@ public class FisherOfMenEnchantment extends SBEnchantment {
     @Override
     public int getPriority(){return PRIORITY;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.fisherOfMen.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.fisherOfMen.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.fisherOfMen.IS_FOR_SALE;}
 
-    @Override
-    public boolean checkCompatibility(Enchantment other) {
-        return super.checkCompatibility(other) && other != SBEnchantments.DULLNESS;
-    }
+    //incompatibility with Dullness is now data: see the spellbound:exclusive_set/fisher_of_men tag.
 
     @Override
     public int beforeDurabilityLoss(int level, ItemStack stack, ServerPlayer entity, int loss){
@@ -108,7 +113,7 @@ public class FisherOfMenEnchantment extends SBEnchantment {
             playerEntity = (Player)user;
             luck = playerEntity.getLuck();
         }
-        LootParams.Builder LCPSBuilder = new LootParams.Builder((ServerLevel) bobber.level()).withParameter(LootContextParams.ORIGIN, bobber.position()).withParameter(LootContextParams.TOOL, stack).withParameter(LootContextParams.THIS_ENTITY, bobber).withLuck(EnchantmentHelper.getFishingLuckBonus(stack) + luck);
+        LootParams.Builder LCPSBuilder = new LootParams.Builder((ServerLevel) bobber.level()).withParameter(LootContextParams.ORIGIN, bobber.position()).withParameter(LootContextParams.TOOL, stack).withParameter(LootContextParams.THIS_ENTITY, bobber).withLuck(EnchantmentHelper.getFishingLuckBonus((ServerLevel) bobber.level(), stack, user) + luck);
         LootTable lootTable = bobber.level().getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING);
         LootParams LCPS = LCPSBuilder.create(LootContextParamSets.FISHING);
         List<ItemStack> list = lootTable.getRandomItems(LCPS);

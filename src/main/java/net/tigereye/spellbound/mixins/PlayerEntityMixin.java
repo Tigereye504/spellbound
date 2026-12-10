@@ -1,5 +1,10 @@
 package net.tigereye.spellbound.mixins;
 
+import net.minecraft.server.level.ServerLevel;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,16 +28,32 @@ public class PlayerEntityMixin implements SpellboundPlayerEntity {
     @Unique
     boolean spellboundEnchantments_IsMakingFullChargeAttack = false;
 
-    @ModifyVariable(at = @At(value = "INVOKE_ASSIGN",
-            target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getDamageBonus(" +
-                    "Lnet/minecraft/world/item/ItemStack;" +
-                    "Lnet/minecraft/world/entity/EntityType;" +
-                    ")F"),
-            //require = 2,
-            ordinal = 1,
-            method= "attack")
-    public float spellboundPlayerEntityAttackMixin(float g, Entity target){
-        return g + SBEnchantmentHelper.getDamageBonus((Player)(Object)this, target);
+    @Unique
+    boolean spellbound$applyingSweepEffects = false;
+
+    //1.21: vanilla's enchantment damage is now getEnchantedDamage(target, base, source) - base.
+    //ordinal 0 is the main target; ordinal 1 is the sweep, which never received Spellbound's bonus.
+    @ModifyExpressionValue(at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/player/Player;getEnchantedDamage(Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)F",
+            ordinal = 0),
+            method = "attack")
+    public float spellboundPlayerEntityAttackMixin(float enchantedDamage, @Local(argsOnly = true) Entity target){
+        return enchantedDamage + SBEnchantmentHelper.getDamageBonus((Player)(Object)this, target);
+    }
+
+    //1.21 runs post-attack enchantment effects on every sweep target too (1.20.6 only did the main target).
+    //Flag the sweep call so Spellbound's on-hit effects keep firing once per attack.
+    @WrapOperation(at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;doPostAttackEffects(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;)V",
+            ordinal = 0),
+            method = "attack")
+    public void spellboundPlayerEntitySweepEffectsMixin(ServerLevel level, Entity sweepTarget, DamageSource source, Operation<Void> original){
+        spellbound$applyingSweepEffects = true;
+        try {
+            original.call(level, sweepTarget, source);
+        } finally {
+            spellbound$applyingSweepEffects = false;
+        }
     }
 
     @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setHealth(F)V", shift = At.Shift.AFTER), method = "actuallyHurt")
@@ -51,6 +72,11 @@ public class PlayerEntityMixin implements SpellboundPlayerEntity {
     @Override
     public boolean spellbound$isMakingFullChargeAttack() {
         return spellboundEnchantments_IsMakingFullChargeAttack;
+    }
+
+    @Override
+    public boolean spellbound$isApplyingSweepEffects() {
+        return spellbound$applyingSweepEffects;
     }
 
     //Lnet/minecraft/entity/player/PlayerEntity;resetLastAttackedTicks()V

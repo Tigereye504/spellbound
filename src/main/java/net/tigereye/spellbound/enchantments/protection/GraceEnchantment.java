@@ -1,5 +1,11 @@
 package net.tigereye.spellbound.enchantments.protection;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -23,23 +29,28 @@ import net.tigereye.spellbound.util.SpellboundUtil;
 public class GraceEnchantment extends SBEnchantment{
     public static final ResourceLocation GRACE_ARMOR = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"textures/gui/grace_armor.png");
     public GraceEnchantment() {
-        super(definition(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE,
-            Spellbound.config.grace.WEIGHT, //enchantment weight
-            Spellbound.config.grace.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.grace.BASE_POWER,Spellbound.config.grace.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.grace.BASE_POWER+Spellbound.config.grace.POWER_RANGE,Spellbound.config.grace.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.grace.ANVIL_COST, //level cost at anvil
-            Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS
-                        ? new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,EquipmentSlot.OFFHAND}
-                        : new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE),
+                Spellbound.config.grace.WEIGHT, //enchantment weight
+                Spellbound.config.grace.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.grace.BASE_POWER,Spellbound.config.grace.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.grace.BASE_POWER+Spellbound.config.grace.POWER_RANGE,Spellbound.config.grace.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.grace.ANVIL_COST, //level cost at anvil
+                Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS
+                        ? new EquipmentSlotGroup[] {EquipmentSlotGroup.ARMOR, EquipmentSlotGroup.OFFHAND}
+                        : new EquipmentSlotGroup[] {EquipmentSlotGroup.ARMOR}); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.grace.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.grace.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.grace.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.grace.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.grace.IS_FOR_SALE;}
 
@@ -53,6 +64,7 @@ public class GraceEnchantment extends SBEnchantment{
         return magnitude * (1+(level*Spellbound.config.grace.IFRAME_MAGNITUDE_PER_LEVEL));
     }
 
+    @Environment(EnvType.CLIENT)
     public static void renderArmor(GuiGraphics drawContext, DeltaTracker delta){
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;

@@ -29,6 +29,9 @@
     ],
     "mm:early_risers": [
       "net.tigereye.spellbound.SpellboundEarlyRiser"
+    ],
+    "fabric-datagen": [
+      "net.tigereye.spellbound.datagen.SpellboundDataGenerator"
     ]
   },
   "mixins": [

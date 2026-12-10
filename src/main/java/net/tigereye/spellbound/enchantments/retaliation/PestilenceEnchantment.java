@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.retaliation;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -25,26 +29,32 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class PestilenceEnchantment  extends SBEnchantment {
 
     public PestilenceEnchantment() {
-        super(definition(ItemTags.ARMOR_ENCHANTABLE, ItemTags.CHEST_ARMOR_ENCHANTABLE,
-            Spellbound.config.pestilence.WEIGHT, //enchantment weight
-            Spellbound.config.pestilence.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.pestilence.BASE_POWER,Spellbound.config.pestilence.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.pestilence.BASE_POWER+Spellbound.config.pestilence.POWER_RANGE,Spellbound.config.pestilence.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.pestilence.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                items.getOrThrow(ItemTags.CHEST_ARMOR_ENCHANTABLE),
+                Spellbound.config.pestilence.WEIGHT, //enchantment weight
+                Spellbound.config.pestilence.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.pestilence.BASE_POWER,Spellbound.config.pestilence.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.pestilence.BASE_POWER+Spellbound.config.pestilence.POWER_RANGE,Spellbound.config.pestilence.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.pestilence.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.ARMOR); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.pestilence.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.pestilence.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.pestilence.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.pestilence.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.pestilence.IS_FOR_SALE;}
     @Override
     public float onPreArmorDefense(int level, ItemStack stack, DamageSource source, LivingEntity defender, float amount){
-        if(defender.getItemBySlot(LivingEntity.getEquipmentSlotForItem(stack)) != stack){
+        if(defender.getItemBySlot(defender.getEquipmentSlotForItem(stack)) != stack){
             return amount;
         }
         if(source.getEntity() == null){
@@ -83,10 +93,4 @@ public class PestilenceEnchantment  extends SBEnchantment {
         return amount;
     }
 
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return stack.getItem() instanceof ArmorItem
-                || stack.getItem() == Items.BOOK
-                || super.canEnchant(stack);
-    }
 }

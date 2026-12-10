@@ -5,7 +5,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.Enchantments;
 import net.tigereye.spellbound.Spellbound;
 
 import java.util.*;
@@ -14,7 +13,6 @@ import java.util.*;
 public class SBTags {
 
     public static final List<TagKey<Enchantment>> ENCHANTMENT_CATEGORIES = new LinkedList<>();
-    public static final Map<TagKey<Enchantment>,List<Enchantment>> CATEGORY_PARENTS = new HashMap<>();
     public static final TagKey<Enchantment> DAMAGE_ENCHANTMENTS = TagKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"damage"));
     public static final TagKey<Enchantment> EFFICIENCY_ENCHANTMENTS = TagKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"efficiency"));
     public static final TagKey<Enchantment> FORTUNE_ENCHANTMENTS = TagKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"fortune"));
@@ -33,6 +31,10 @@ public class SBTags {
     public static final TagKey<Item> JOUSTING_ENCHANTABLE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"enchantable/jousting"));
     public static final TagKey<Item> AXE_ENCHANTABLE = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID,"enchantable/axes"));
 
+    public static TagKey<Enchantment> exclusiveSet(String name){
+        return TagKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "exclusive_set/" + name));
+    }
+
     public static void register(){
         ENCHANTMENT_CATEGORIES.add(DAMAGE_ENCHANTMENTS);
         ENCHANTMENT_CATEGORIES.add(EFFICIENCY_ENCHANTMENTS);
@@ -45,44 +47,7 @@ public class SBTags {
         ENCHANTMENT_CATEGORIES.add(RETALIATION_ENCHANTMENTS);
         ENCHANTMENT_CATEGORIES.add(UNBREAKING_ENCHANTMENTS);
         ENCHANTMENT_CATEGORIES.add(UTILITY_ENCHANTMENTS);
-        List<Enchantment> parentList = new ArrayList<>();
-        parentList.add(Enchantments.SHARPNESS);
-        parentList.add(Enchantments.POWER);
-        CATEGORY_PARENTS.put(DAMAGE_ENCHANTMENTS, parentList);
-        parentList = new ArrayList<>();
-        parentList.add(Enchantments.EFFICIENCY);
-        CATEGORY_PARENTS.put(EFFICIENCY_ENCHANTMENTS, parentList);
-        parentList = new ArrayList<>();
-        parentList.add(Enchantments.FORTUNE);
-        parentList.add(Enchantments.SILK_TOUCH);
-        CATEGORY_PARENTS.put(FORTUNE_ENCHANTMENTS, parentList);
-        parentList = new ArrayList<>();
-        parentList.add(Enchantments.LURE);
-        CATEGORY_PARENTS.put(LURE_ENCHANTMENTS, parentList);
-        parentList = new ArrayList<>();
-        parentList.add(Enchantments.LOOTING);
-        CATEGORY_PARENTS.put(LOOTING_ENCHANTMENTS, parentList);
-        //meta enchantments have no parents
-        parentList = new ArrayList<>();
-        parentList.add(Enchantments.PROTECTION);
-        CATEGORY_PARENTS.put(PROTECTION_ENCHANTMENTS, parentList);
-        parentList = new ArrayList<>();
-        parentList.add(Enchantments.MENDING);
-        CATEGORY_PARENTS.put(REPAIR_ENCHANTMENTS, parentList);
-        parentList = new ArrayList<>();
-        parentList.add(Enchantments.THORNS);
-        CATEGORY_PARENTS.put(RETALIATION_ENCHANTMENTS, parentList);
-        parentList = new ArrayList<>();
-        parentList.add(Enchantments.UNBREAKING);
-        CATEGORY_PARENTS.put(UNBREAKING_ENCHANTMENTS, parentList);
-        parentList = new ArrayList<>();
-        parentList.add(Enchantments.KNOCKBACK);
-        parentList.add(Enchantments.PUNCH);
-        parentList.add(Enchantments.RIPTIDE);
-        parentList.add(Enchantments.CHANNELING);
-        parentList.add(Enchantments.FROST_WALKER);
-        parentList.add(Enchantments.SOUL_SPEED);
-        parentList.add(Enchantments.AQUA_AFFINITY);
-        CATEGORY_PARENTS.put(UTILITY_ENCHANTMENTS, parentList);
+        //Category incompatibilities (formerly CATEGORY_PARENTS) are now data:
+        //see the exclusive_set tags produced by SBEnchantmentTagProvider.
     }
 }

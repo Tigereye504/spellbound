@@ -86,6 +86,12 @@ publishing {
 loom {
 	accessWidenerPath = file("src/main/resources/spellbound.accesswidener")
 }
+
+// Enchantments are data-driven since 1.21. `./gradlew runDatagen` regenerates
+// data/spellbound/enchantment/*.json and the enchantment tags into src/main/generated.
+fabricApi {
+	configureDataGeneration()
+}
 /*
 yamlang {
 	targetSourceSets = [sourceSets.main]

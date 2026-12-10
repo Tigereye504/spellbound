@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.damage;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,14 +17,19 @@ import net.tigereye.spellbound.util.SpellboundUtil;
 public class MountedEnchantment extends SBEnchantment{
 
     public MountedEnchantment() {
-        super(definition(SBTags.ALL_WEAPONS_ENCHANTABLE, //enchantment targets: weapons
-            Spellbound.config.mounted.WEIGHT, //enchantment weight
-            Spellbound.config.mounted.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.mounted.BASE_POWER,Spellbound.config.mounted.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.mounted.BASE_POWER+Spellbound.config.mounted.POWER_RANGE,Spellbound.config.mounted.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.mounted.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(SBTags.ALL_WEAPONS_ENCHANTABLE),
+                Spellbound.config.mounted.WEIGHT, //enchantment weight
+                Spellbound.config.mounted.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.mounted.BASE_POWER,Spellbound.config.mounted.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.mounted.BASE_POWER+Spellbound.config.mounted.POWER_RANGE,Spellbound.config.mounted.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.mounted.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
 
     @Override
@@ -28,7 +37,7 @@ public class MountedEnchantment extends SBEnchantment{
     @Override
     public int getSoftLevelCap(){return Spellbound.config.mounted.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.mounted.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.mounted.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.mounted.IS_FOR_SALE;}
 

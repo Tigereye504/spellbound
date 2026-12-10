@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.protection;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -17,23 +21,28 @@ import net.tigereye.spellbound.util.SpellboundUtil;
 public class RedAlertEnchantment extends SBEnchantment{
 
     public RedAlertEnchantment() {
-        super(definition(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE,
-            Spellbound.config.redAlert.WEIGHT, //enchantment weight
-            Spellbound.config.redAlert.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.redAlert.BASE_POWER,Spellbound.config.redAlert.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.redAlert.BASE_POWER+Spellbound.config.redAlert.POWER_RANGE,Spellbound.config.redAlert.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.redAlert.ANVIL_COST, //level cost at anvil
-            Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS
-                        ? new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,EquipmentSlot.OFFHAND}
-                        : new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE),
+                Spellbound.config.redAlert.WEIGHT, //enchantment weight
+                Spellbound.config.redAlert.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.redAlert.BASE_POWER,Spellbound.config.redAlert.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.redAlert.BASE_POWER+Spellbound.config.redAlert.POWER_RANGE,Spellbound.config.redAlert.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.redAlert.ANVIL_COST, //level cost at anvil
+                Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS
+                        ? new EquipmentSlotGroup[] {EquipmentSlotGroup.ARMOR, EquipmentSlotGroup.OFFHAND}
+                        : new EquipmentSlotGroup[] {EquipmentSlotGroup.ARMOR}); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.redAlert.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.redAlert.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.redAlert.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.redAlert.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.redAlert.IS_FOR_SALE;}
 

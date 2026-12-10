@@ -1,5 +1,11 @@
 package net.tigereye.spellbound.enchantments.protection;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.client.DeltaTracker;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
@@ -33,16 +39,21 @@ public class FleshWoundEnchantment extends SBEnchantment{
     private static final ResourceLocation FLESH_WOUND_ID = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "flesh_wound_max_absorption");
 
     public FleshWoundEnchantment() {
-        super(definition(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE,
-            Spellbound.config.fleshWound.WEIGHT, //enchantment weight
-            Spellbound.config.fleshWound.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.fleshWound.BASE_POWER,Spellbound.config.fleshWound.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.fleshWound.BASE_POWER+Spellbound.config.fleshWound.POWER_RANGE,Spellbound.config.fleshWound.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.fleshWound.ANVIL_COST, //level cost at anvil
-            Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS
-                        ? new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,EquipmentSlot.OFFHAND}
-                        : new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE),
+                Spellbound.config.fleshWound.WEIGHT, //enchantment weight
+                Spellbound.config.fleshWound.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.fleshWound.BASE_POWER,Spellbound.config.fleshWound.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.fleshWound.BASE_POWER+Spellbound.config.fleshWound.POWER_RANGE,Spellbound.config.fleshWound.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.fleshWound.ANVIL_COST, //level cost at anvil
+                Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS
+                        ? new EquipmentSlotGroup[] {EquipmentSlotGroup.ARMOR, EquipmentSlotGroup.OFFHAND}
+                        : new EquipmentSlotGroup[] {EquipmentSlotGroup.ARMOR}); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.fleshWound.ENABLED;}
@@ -51,7 +62,7 @@ public class FleshWoundEnchantment extends SBEnchantment{
     @Override
     public int getPriority(){return PRIORITY;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.fleshWound.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.fleshWound.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.fleshWound.IS_FOR_SALE;}
 
@@ -127,7 +138,7 @@ public class FleshWoundEnchantment extends SBEnchantment{
                 return total;
             }
             if(SBEnchantmentHelper.isEquipmentCorrectlyWorn(item,entity)){
-                int itemLevel = EnchantmentHelper.getItemEnchantmentLevel(SBEnchantments.FLESH_WOUND, item);
+                int itemLevel = SBEnchantmentHelper.getLevel(SBEnchantments.FLESH_WOUND, item);
                 if(itemLevel > 0) {
                     counter++;
                     if(counter >= n && counter <= m) {
@@ -139,6 +150,7 @@ public class FleshWoundEnchantment extends SBEnchantment{
         return total;
     }
 
+    @Environment(EnvType.CLIENT)
     public static void renderBreakpoints(GuiGraphics drawContext, DeltaTracker delta){
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;

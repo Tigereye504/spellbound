@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.utility.leggings;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,14 +18,19 @@ import net.tigereye.spellbound.util.SpellboundUtil;
 public class HoverEnchantment extends SBEnchantment {
 
     public HoverEnchantment() {
-        super(definition(ItemTags.LEG_ARMOR_ENCHANTABLE,
-            Spellbound.config.hover.WEIGHT, //enchantment weight
-            Spellbound.config.hover.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.hover.BASE_POWER,Spellbound.config.hover.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.hover.BASE_POWER+Spellbound.config.hover.POWER_RANGE,Spellbound.config.hover.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.hover.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[] {EquipmentSlot.LEGS}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.LEG_ARMOR_ENCHANTABLE),
+                Spellbound.config.hover.WEIGHT, //enchantment weight
+                Spellbound.config.hover.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.hover.BASE_POWER,Spellbound.config.hover.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.hover.BASE_POWER+Spellbound.config.hover.POWER_RANGE,Spellbound.config.hover.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.hover.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.LEGS); //prefered slots
     }
 
     @Override
@@ -31,7 +40,7 @@ public class HoverEnchantment extends SBEnchantment {
     @Override
     public int getSoftLevelCap(){return Spellbound.config.hover.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.hover.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.hover.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.hover.IS_FOR_SALE;}
     @Override

@@ -6,6 +6,7 @@
   "mixins": [
     "BlockMixin",
     "EnchantmentHelperMixin",
+    "EnchantmentMixin",
     "EntityMixin",
     "ExperienceOrbMixin",
     "ExplosionMixin",
@@ -19,6 +20,8 @@
     "PersistentProjectileEntityMixin",
     "PlayerEntityMixin",
     "ProjectileEntityMixin",
+    "RegistryDataLoaderMixin",
+    "TagLoaderMixin",
     "TridentEntityMixin",
     "WorldChunkMixin",
     "WorldMixin"

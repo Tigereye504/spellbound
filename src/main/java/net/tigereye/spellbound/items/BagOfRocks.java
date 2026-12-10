@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.items;
 
+import net.tigereye.spellbound.util.SBEnchantmentHelper;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -36,7 +37,7 @@ public class BagOfRocks extends Item {
                 return InteractionResultHolder.consume(user.getItemInHand(hand));
             }
             for (ItemStack item : user.getHandSlots()) {
-                if (item != bagOfRocks && EnchantmentHelper.getItemEnchantmentLevel(SBEnchantments.ROCK_COLLECTING, item) > 0) {
+                if (item != bagOfRocks && SBEnchantmentHelper.getLevel(SBEnchantments.ROCK_COLLECTING, item) > 0) {
                     RockCollectionComponent baggedRocks = bagOfRocks.get(SBComponents.ROCK_COLECTION);
                     //if the target doesn't have a rock collection component, give it the bag's collection.
                     if(!item.has(SBComponents.ROCK_COLECTION)){

@@ -25,7 +25,7 @@ public class TridentEntityMixin{
         return h + SBEnchantmentHelper.getThrownTridentDamage((ThrownTrident)(Object)this, ((ThrownTrident)(Object)this).getPickupItemStackOrigin(), entityHitResult.getEntity());
     }
 
-    @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;doPostDamageEffects(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;)V"), method = "onHitEntity")
+    @Inject(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;doPostAttackEffectsWithItemSource(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/damagesource/DamageSource;Lnet/minecraft/world/item/ItemStack;)V"), method = "onHitEntity")
     public void spellboundTridentEntityOnEntityHitMixinTwo(EntityHitResult entityHitResult, CallbackInfo info){
         SBEnchantmentHelper.onThrownTridentEntityHit((ThrownTrident)(Object)this,((ThrownTrident)(Object)this).getPickupItemStackOrigin(), entityHitResult.getEntity());
     }

@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.repair;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -13,28 +17,29 @@ import net.tigereye.spellbound.util.SpellboundUtil;
 public class PhotosyntheticEnchantment extends SBEnchantment {
 
     public PhotosyntheticEnchantment() {
-        super(definition(ItemTags.DURABILITY_ENCHANTABLE,
-            Spellbound.config.photosynthetic.WEIGHT, //enchantment weight
-            Spellbound.config.photosynthetic.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.photosynthetic.BASE_POWER,Spellbound.config.photosynthetic.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.photosynthetic.BASE_POWER+Spellbound.config.photosynthetic.POWER_RANGE,Spellbound.config.photosynthetic.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.photosynthetic.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[] {EquipmentSlot.MAINHAND}),
-            false); //can work outside of prefered slot
+        super(false); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.DURABILITY_ENCHANTABLE),
+                Spellbound.config.photosynthetic.WEIGHT, //enchantment weight
+                Spellbound.config.photosynthetic.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.photosynthetic.BASE_POWER,Spellbound.config.photosynthetic.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.photosynthetic.BASE_POWER+Spellbound.config.photosynthetic.POWER_RANGE,Spellbound.config.photosynthetic.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.photosynthetic.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.photosynthetic.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.photosynthetic.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.photosynthetic.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.photosynthetic.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.photosynthetic.IS_FOR_SALE;}
 
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return super.canEnchant(stack);
-    }
 
     @Override
     public void onInventoryTick(int level, ItemStack stack, Level world, Entity entity, int slot, boolean selected){

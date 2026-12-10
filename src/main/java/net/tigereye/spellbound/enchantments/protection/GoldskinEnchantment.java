@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.protection;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -27,16 +31,21 @@ public class GoldskinEnchantment extends SBEnchantment{
     private static final ResourceLocation GOLDSKIN_ID = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "goldskin_max_absorption");
 
     public GoldskinEnchantment() {
-        super(definition(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE,
-            Spellbound.config.goldskin.WEIGHT, //enchantment weight
-            Spellbound.config.goldskin.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.goldskin.BASE_POWER,Spellbound.config.goldskin.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.goldskin.BASE_POWER+Spellbound.config.goldskin.POWER_RANGE,Spellbound.config.goldskin.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.goldskin.ANVIL_COST, //level cost at anvil
-            Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS
-                        ? new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET,EquipmentSlot.OFFHAND}
-                        : new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS ? SBTags.ARMOR_AND_SHIELD_ENCHANTABLE : ItemTags.ARMOR_ENCHANTABLE),
+                Spellbound.config.goldskin.WEIGHT, //enchantment weight
+                Spellbound.config.goldskin.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.goldskin.BASE_POWER,Spellbound.config.goldskin.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.goldskin.BASE_POWER+Spellbound.config.goldskin.POWER_RANGE,Spellbound.config.goldskin.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.goldskin.ANVIL_COST, //level cost at anvil
+                Spellbound.config.CAN_SHIELD_HAVE_ARMOR_ENCHANTMENTS
+                        ? new EquipmentSlotGroup[] {EquipmentSlotGroup.ARMOR, EquipmentSlotGroup.OFFHAND}
+                        : new EquipmentSlotGroup[] {EquipmentSlotGroup.ARMOR}); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.goldskin.ENABLED;}
@@ -45,7 +54,7 @@ public class GoldskinEnchantment extends SBEnchantment{
     @Override
     public int getPriority(){return PRIORITY;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.goldskin.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.goldskin.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.goldskin.IS_FOR_SALE;}
 
@@ -96,7 +105,7 @@ public class GoldskinEnchantment extends SBEnchantment{
         int instanceCount = 0;
         for(ItemStack item : gear){
             if(SBEnchantmentHelper.isEquipmentCorrectlyWorn(item,entity)){
-                int itemLevel = EnchantmentHelper.getItemEnchantmentLevel(SBEnchantments.GOLDSKIN, item);
+                int itemLevel = SBEnchantmentHelper.getLevel(SBEnchantments.GOLDSKIN, item);
                 if(itemLevel > 0) {
                     totalLevels += itemLevel;
                     instanceCount++;

@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.retaliation;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -18,21 +22,27 @@ import java.util.Objects;
 public class SpikesEnchantment extends SBEnchantment {
 
     public SpikesEnchantment() {
-        super(definition(ItemTags.ARMOR_ENCHANTABLE, ItemTags.CHEST_ARMOR_ENCHANTABLE,
-            Spellbound.config.spikes.WEIGHT, //enchantment weight
-            Spellbound.config.spikes.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.spikes.BASE_POWER,Spellbound.config.spikes.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.spikes.BASE_POWER+Spellbound.config.spikes.POWER_RANGE,Spellbound.config.spikes.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.spikes.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                items.getOrThrow(ItemTags.CHEST_ARMOR_ENCHANTABLE),
+                Spellbound.config.spikes.WEIGHT, //enchantment weight
+                Spellbound.config.spikes.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.spikes.BASE_POWER,Spellbound.config.spikes.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.spikes.BASE_POWER+Spellbound.config.spikes.POWER_RANGE,Spellbound.config.spikes.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.spikes.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.ARMOR); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.spikes.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.spikes.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.spikes.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.spikes.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.spikes.IS_FOR_SALE;}
     @Override
@@ -53,11 +63,5 @@ public class SpikesEnchantment extends SBEnchantment {
         }
     }
 
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return stack.getItem() instanceof ArmorItem
-                || stack.getItem() == Items.BOOK
-                || super.canEnchant(stack);
-    }
 
 }

@@ -1,5 +1,7 @@
 package net.tigereye.spellbound.mob_effect;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.DeltaTracker;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
@@ -67,6 +69,7 @@ public class Shielded extends SBStatusEffect{
         return 0;
     }
 
+    @Environment(EnvType.CLIENT)
     public static void renderShields(GuiGraphics drawContext, DeltaTracker delta){
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;

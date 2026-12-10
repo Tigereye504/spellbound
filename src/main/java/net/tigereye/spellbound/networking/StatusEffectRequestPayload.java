@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.networking;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -10,7 +11,7 @@ import net.tigereye.spellbound.Spellbound;
 public record StatusEffectRequestPayload (int duration, int magnitude, MobEffect statusEffect) implements CustomPacketPayload{
     
     public static final StreamCodec<FriendlyByteBuf, StatusEffectRequestPayload> STREAM_CODEC = CustomPacketPayload.codec(StatusEffectRequestPayload::write, StatusEffectRequestPayload::new);
-    public static final CustomPacketPayload.Type<StatusEffectRequestPayload> TYPE = CustomPacketPayload.createType(Spellbound.MODID+":status_effect_request");
+    public static final CustomPacketPayload.Type<StatusEffectRequestPayload> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "status_effect_request"));
 
     public StatusEffectRequestPayload(FriendlyByteBuf buf) {
         this(buf.readInt(),buf.readInt(),BuiltInRegistries.MOB_EFFECT.byId(buf.readInt()));

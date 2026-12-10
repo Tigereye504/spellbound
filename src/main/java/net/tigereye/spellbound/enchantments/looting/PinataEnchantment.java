@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.looting;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -25,14 +29,19 @@ public class PinataEnchantment extends SBEnchantment{
     public static final String PINATA_KILL_COUNT_KEY = Spellbound.MODID+":pinata_counter";
     
     public PinataEnchantment() {
-        super(definition(SBTags.ALL_WEAPONS_ENCHANTABLE,
-            Spellbound.config.pinata.WEIGHT, //enchantment weight
-            Spellbound.config.pinata.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.pinata.BASE_POWER,Spellbound.config.pinata.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.pinata.BASE_POWER+Spellbound.config.pinata.POWER_RANGE,Spellbound.config.pinata.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.pinata.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(SBTags.ALL_WEAPONS_ENCHANTABLE),
+                Spellbound.config.pinata.WEIGHT, //enchantment weight
+                Spellbound.config.pinata.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.pinata.BASE_POWER,Spellbound.config.pinata.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.pinata.BASE_POWER+Spellbound.config.pinata.POWER_RANGE,Spellbound.config.pinata.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.pinata.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
 
     @Override
@@ -40,7 +49,7 @@ public class PinataEnchantment extends SBEnchantment{
     @Override
     public int getSoftLevelCap(){return Spellbound.config.pinata.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.pinata.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.pinata.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.pinata.IS_FOR_SALE;}
 

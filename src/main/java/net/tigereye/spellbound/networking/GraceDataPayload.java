@@ -11,7 +11,7 @@ public record GraceDataPayload (float magnitude, int ticks) implements CustomPac
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "grace_data");
     public static final StreamCodec<FriendlyByteBuf, GraceDataPayload> STREAM_CODEC = CustomPacketPayload.codec(GraceDataPayload::write, GraceDataPayload::new);
-    public static final CustomPacketPayload.Type<GraceDataPayload> TYPE = CustomPacketPayload.createType(ID.toString());
+    public static final CustomPacketPayload.Type<GraceDataPayload> TYPE = new CustomPacketPayload.Type<>(ID);
 
     public GraceDataPayload(FriendlyByteBuf buf) {
         this(buf.readFloat(),buf.readInt());

@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.retaliation;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -31,21 +35,27 @@ public class VengefulEnchantment extends SBEnchantment {
     public static final String VENGENCE_TARGET_KEY = Spellbound.MODID+":vengence_target";
 
     public VengefulEnchantment() {
-        super(definition(ItemTags.ARMOR_ENCHANTABLE, ItemTags.CHEST_ARMOR_ENCHANTABLE,
-            Spellbound.config.outburst.WEIGHT, //enchantment weight
-            Spellbound.config.outburst.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.outburst.BASE_POWER,Spellbound.config.outburst.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.outburst.BASE_POWER+Spellbound.config.outburst.POWER_RANGE,Spellbound.config.outburst.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.outburst.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                items.getOrThrow(ItemTags.CHEST_ARMOR_ENCHANTABLE),
+                Spellbound.config.outburst.WEIGHT, //enchantment weight
+                Spellbound.config.outburst.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.outburst.BASE_POWER,Spellbound.config.outburst.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.outburst.BASE_POWER+Spellbound.config.outburst.POWER_RANGE,Spellbound.config.outburst.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.outburst.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.ARMOR); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.spikes.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.spikes.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.spikes.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.spikes.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.spikes.IS_FOR_SALE;}
 
@@ -104,19 +114,13 @@ public class VengefulEnchantment extends SBEnchantment {
         VengenceComponent grudges = itemStack.get(SBComponents.VENGEFUL_GRUDGES);
         String targetUUID = target.getStringUUID();
         float damage = grudges.getGrudge(targetUUID);
-        return damage > getMinimumDamage(EnchantmentHelper.getItemEnchantmentLevel(SBEnchantments.VENGEFUL,itemStack));
+        return damage > getMinimumDamage(SBEnchantmentHelper.getLevel(SBEnchantments.VENGEFUL,itemStack));
     }
 
     private float getMinimumDamage(int level){
         return Spellbound.config.vengeful.INJURY_MINIMUM_BASE + (level * Spellbound.config.vengeful.INJURY_MINIMUM_PER_LEVEL);
     }
 
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return stack.getItem() instanceof ArmorItem
-                || stack.getItem() == Items.BOOK
-                || super.canEnchant(stack);
-    }
 
     public static class VengefulAction extends DelayedAction {
 

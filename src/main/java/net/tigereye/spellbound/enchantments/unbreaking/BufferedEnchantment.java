@@ -1,5 +1,10 @@
 package net.tigereye.spellbound.enchantments.unbreaking;
 
+import net.tigereye.spellbound.util.SBEnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -24,14 +29,19 @@ public class BufferedEnchantment extends SBEnchantment {
     private static final int BUFFER_DULL_COLOR = 0x579ca2;
 
     public BufferedEnchantment() {
-        super(definition(ItemTags.DURABILITY_ENCHANTABLE,
-            Spellbound.config.buffered.WEIGHT, //enchantment weight
-            Spellbound.config.buffered.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.buffered.BASE_POWER,Spellbound.config.buffered.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.buffered.BASE_POWER+Spellbound.config.buffered.POWER_RANGE,Spellbound.config.buffered.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.buffered.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            false); //can work outside of prefered slot
+        super(false); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.DURABILITY_ENCHANTABLE),
+                Spellbound.config.buffered.WEIGHT, //enchantment weight
+                Spellbound.config.buffered.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.buffered.BASE_POWER,Spellbound.config.buffered.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.buffered.BASE_POWER+Spellbound.config.buffered.POWER_RANGE,Spellbound.config.buffered.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.buffered.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
 
     @Override
@@ -41,14 +51,10 @@ public class BufferedEnchantment extends SBEnchantment {
     @Override
     public int getSoftLevelCap(){return Spellbound.config.buffered.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.buffered.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.buffered.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.buffered.IS_FOR_SALE;}
 
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return super.canEnchant(stack);
-    }
 
     @Override
     public int beforeDurabilityLoss(int level, ItemStack stack, ServerPlayer entity, int loss){
@@ -87,7 +93,7 @@ public class BufferedEnchantment extends SBEnchantment {
     }
 
     private static float getDurabilityBuffer(ItemStack item, Level world){
-        return getDurabilityBuffer(EnchantmentHelper.getItemEnchantmentLevel(SBEnchantments.BUFFERED,item),item,world);
+        return getDurabilityBuffer(SBEnchantmentHelper.getLevel(SBEnchantments.BUFFERED,item),item,world);
     }
 
     private static void setDurabilityBuffer(int level, ItemStack item, Level world, float buffer){
@@ -98,7 +104,7 @@ public class BufferedEnchantment extends SBEnchantment {
     @Environment(EnvType.CLIENT)
     public static void RenderBufferItemOverlay(GuiGraphics drawContext, ItemStack stack, int x, int y){
         Level world = Minecraft.getInstance().level;
-        int level = EnchantmentHelper.getItemEnchantmentLevel(SBEnchantments.BUFFERED,stack);
+        int level = SBEnchantmentHelper.getLevel(SBEnchantments.BUFFERED,stack);
         if(world == null || level == 0){
             return;
         }

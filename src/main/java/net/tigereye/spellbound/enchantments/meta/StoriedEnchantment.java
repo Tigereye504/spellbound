@@ -1,8 +1,13 @@
 package net.tigereye.spellbound.enchantments.meta;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
@@ -37,32 +42,33 @@ public class StoriedEnchantment extends SBEnchantment {
     public static final String STORIED_XP_KEY = Spellbound.MODID+":storied_xp";
 
     public StoriedEnchantment() {
-        super(definition(ItemTags.DURABILITY_ENCHANTABLE,
-            Spellbound.config.storied.WEIGHT, //enchantment weight
-            Spellbound.config.storied.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.storied.BASE_POWER,Spellbound.config.storied.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.storied.BASE_POWER+Spellbound.config.storied.POWER_RANGE,Spellbound.config.storied.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.storied.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            false); //can work outside of prefered slot
+        super(false); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.DURABILITY_ENCHANTABLE),
+                Spellbound.config.storied.WEIGHT, //enchantment weight
+                Spellbound.config.storied.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.storied.BASE_POWER,Spellbound.config.storied.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.storied.BASE_POWER+Spellbound.config.storied.POWER_RANGE,Spellbound.config.storied.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.storied.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.storied.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.storied.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.storied.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.storied.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.storied.IS_FOR_SALE;}
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return super.canEnchant(stack);
-    }
     @Override
     public void onKill(int level, ItemStack stack, DamageSource source, LivingEntity killer, LivingEntity victim){
         Level world = killer.level();
         if(!world.isClientSide()){
-            gainStoryXP(stack,killer,victim.getExperienceReward());
+            gainStoryXP(stack,killer,victim.getExperienceReward((ServerLevel) world, killer));
         }
     }
     @Override
@@ -106,14 +112,14 @@ public class StoriedEnchantment extends SBEnchantment {
         //Check if at least one other enchantment exists. If not, roll up a new enchantment to get started.
         String message = stack.getHoverName().getString()+ "'s story begins.";
         if(getLevelableEnchantments(enchantments).isEmpty()) {
-            Enchantment selection = selectRandomAddableEnchantment(entity,stack,false);
+            Holder<Enchantment> selection = selectRandomAddableEnchantment(entity,stack,false);
             if(selection != null){
-                message += " Gained "+ selection.getFullname(1).getString() +"!";
+                message += " Gained "+ Enchantment.getFullname(selection, 1).getString() +"!";
                 ((SpellboundLivingEntity)entity).spellbound$addDelayedAction(new StoriedSetEnchantmentLevelAction(stack, selection, 1));
             }
             else{
                 message = stack.getHoverName().getString()+ "has no story to tell.";
-                ((SpellboundLivingEntity)entity).spellbound$addDelayedAction(new StoriedSetEnchantmentLevelAction(stack, SBEnchantments.STORIED, 0));
+                ((SpellboundLivingEntity)entity).spellbound$addDelayedAction(new StoriedSetEnchantmentLevelAction(stack, SBEnchantments.STORIED.getHolder(entity.level().registryAccess()), 0));
             }
         }
         //Finally, tell the player the story has begun.
@@ -135,9 +141,9 @@ public class StoriedEnchantment extends SBEnchantment {
     }
     private void advanceStory(LivingEntity entity, ItemStack stack, ItemEnchantments enchantments){
         //Determine which enchantments are not at max level
-        List<Tuple<Enchantment,Integer>> levelableEnchantments = getLevelableEnchantments(enchantments);
+        List<Tuple<Holder<Enchantment>,Integer>> levelableEnchantments = getLevelableEnchantments(enchantments);
         //if there are no level-able enchantments, try to add a new enchantment. Otherwise, the item's story is finished.
-        Enchantment selection = null;
+        Holder<Enchantment> selection = null;
         int level = 1;
         if(levelableEnchantments.isEmpty() && Spellbound.config.storied.ALLOW_NEW_PLOTHOOKS){
             selection = selectRandomAddableEnchantment(entity,stack,false);
@@ -152,7 +158,7 @@ public class StoriedEnchantment extends SBEnchantment {
                 }
             }
             if(selection == null) {
-                Tuple<Enchantment, Integer> existingEnchantment = levelableEnchantments.get(entity.getRandom().nextInt(levelableEnchantments.size()));
+                Tuple<Holder<Enchantment>, Integer> existingEnchantment = levelableEnchantments.get(entity.getRandom().nextInt(levelableEnchantments.size()));
                 selection = existingEnchantment.getA();
                 level = existingEnchantment.getB()+1;
             }
@@ -161,13 +167,13 @@ public class StoriedEnchantment extends SBEnchantment {
         //apply the upgrade or remove storied
         if(selection != null){
             ((SpellboundLivingEntity)entity).spellbound$addDelayedAction(new StoriedSetEnchantmentLevelAction(stack,selection,level));
-            String message = stack.getHoverName().getString() + "'s story continues. Gained "+ selection.getFullname(level).getString() +"!";
+            String message = stack.getHoverName().getString() + "'s story continues. Gained "+ Enchantment.getFullname(selection, level).getString() +"!";
             if(entity instanceof ServerPlayer pEntity) {
                 pEntity.displayClientMessage(Component.literal(message), true);
             }
         }
         else{
-            ((SpellboundLivingEntity) entity).spellbound$addDelayedAction(new StoriedSetEnchantmentLevelAction(stack, SBEnchantments.STORIED, 0));
+            ((SpellboundLivingEntity) entity).spellbound$addDelayedAction(new StoriedSetEnchantmentLevelAction(stack, SBEnchantments.STORIED.getHolder(entity.level().registryAccess()), 0));
             String message = stack.getHoverName().getString() + "'s story is complete.";
             if(entity instanceof ServerPlayer pEntity) {
                 pEntity.displayClientMessage(Component.literal(message), true);
@@ -175,33 +181,39 @@ public class StoriedEnchantment extends SBEnchantment {
         }
     }
 
-    private List<Tuple<Enchantment,Integer>> getLevelableEnchantments(ItemEnchantments enchantments){
-        List<Tuple<Enchantment,Integer>> levelableEnchantments = new ArrayList<>();
+    private static boolean isEnabled(Holder<Enchantment> enchantment){
+        SBEnchantment sbEnchantment = SBEnchantments.get(enchantment);
+        return sbEnchantment == null || sbEnchantment.isEnabled();
+    }
+
+    private List<Tuple<Holder<Enchantment>,Integer>> getLevelableEnchantments(ItemEnchantments enchantments){
+        List<Tuple<Holder<Enchantment>,Integer>> levelableEnchantments = new ArrayList<>();
         enchantments.entrySet().forEach((enchantmentHolder) -> {
             if(enchantmentHolder.getKey().value().getMaxLevel() > enchantmentHolder.getIntValue()) {
-                levelableEnchantments.add(new Tuple<>(enchantmentHolder.getKey().value(), enchantmentHolder.getIntValue()));
+                levelableEnchantments.add(new Tuple<>(enchantmentHolder.getKey(), enchantmentHolder.getIntValue()));
             }
         });
         return levelableEnchantments;
     }
 
-    private Enchantment selectRandomAddableEnchantment(LivingEntity entity, ItemStack stack, boolean mustBeLevelable){
+    private Holder<Enchantment> selectRandomAddableEnchantment(LivingEntity entity, ItemStack stack, boolean mustBeLevelable){
 
-        List<Enchantment> options = new LinkedList<>();
+        List<Holder<Enchantment>> options = new LinkedList<>();
         Set<Holder<Enchantment>> existingEnchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack).keySet();
-        for (Enchantment enchantment : BuiltInRegistries.ENCHANTMENT) {
-            if ((enchantment.getMaxLevel() != 1 || !mustBeLevelable)
-                    && enchantment.getMaxLevel() > 0 //to prevent disabled enchantments from being rolled
-                    && ((!enchantment.isCurse()) || Spellbound.config.storied.CAN_CREATE_CURSE)
-                    && ((!enchantment.isTreasureOnly()) || Spellbound.config.storied.CAN_CREATE_TREASURE)
-                    && ((enchantment.isDiscoverable()) || Spellbound.config.storied.CAN_CREATE_NON_LOOT)
-                    && enchantment.canEnchant(stack))
+        //treasure, curse and loot status are enchantment tags since 1.21
+        entity.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements().forEach(enchantment -> {
+            if ((enchantment.value().getMaxLevel() != 1 || !mustBeLevelable)
+                    && isEnabled(enchantment) //to prevent disabled enchantments from being rolled
+                    && ((!enchantment.is(EnchantmentTags.CURSE)) || Spellbound.config.storied.CAN_CREATE_CURSE)
+                    && ((!enchantment.is(EnchantmentTags.TREASURE)) || Spellbound.config.storied.CAN_CREATE_TREASURE)
+                    && ((enchantment.is(EnchantmentTags.ON_RANDOM_LOOT)) || Spellbound.config.storied.CAN_CREATE_NON_LOOT)
+                    && enchantment.value().canEnchant(stack))
             {
                 if(EnchantmentHelper.isEnchantmentCompatible(existingEnchantments, enchantment)) {
                     options.add(enchantment);
                 }
             }
-        }
+        });
 
         if(!options.isEmpty()){
             return options.get(entity.getRandom().nextInt(options.size()));
@@ -240,10 +252,10 @@ public class StoriedEnchantment extends SBEnchantment {
     private static class StoriedSetEnchantmentLevelAction extends DelayedAction {
 
         ItemStack stack;
-        Enchantment enchantment;
+        Holder<Enchantment> enchantment;
         int newLevel;
 
-        StoriedSetEnchantmentLevelAction(ItemStack stack, Enchantment enchantment, int newLevel){
+        StoriedSetEnchantmentLevelAction(ItemStack stack, Holder<Enchantment> enchantment, int newLevel){
             this.stack = stack;
             this.enchantment = enchantment;
             this.newLevel = newLevel;
@@ -252,7 +264,7 @@ public class StoriedEnchantment extends SBEnchantment {
         public void act() {
             ItemEnchantments.Mutable enchantmentMutable = new ItemEnchantments.Mutable(stack.getEnchantments());
             if(newLevel == 0){
-                enchantmentMutable.removeIf((entry) -> entry.value() == enchantment);
+                enchantmentMutable.removeIf((entry) -> enchantment.unwrapKey().map(entry::is).orElse(false));
             }
             else {
                 enchantmentMutable.set(enchantment, newLevel);

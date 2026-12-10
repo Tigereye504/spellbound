@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.looting;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,14 +24,20 @@ import java.util.List;
 public class ScalpingEnchantment extends SBEnchantment{
 
     public ScalpingEnchantment() {
-        super(definition(SBTags.ALL_WEAPONS_ENCHANTABLE, SBTags.AXE_ENCHANTABLE,
-            Spellbound.config.scalping.WEIGHT, //enchantment weight
-            Spellbound.config.scalping.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.scalping.BASE_POWER,Spellbound.config.scalping.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.scalping.BASE_POWER+Spellbound.config.scalping.POWER_RANGE,Spellbound.config.scalping.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.scalping.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(SBTags.ALL_WEAPONS_ENCHANTABLE),
+                items.getOrThrow(SBTags.AXE_ENCHANTABLE),
+                Spellbound.config.scalping.WEIGHT, //enchantment weight
+                Spellbound.config.scalping.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.scalping.BASE_POWER,Spellbound.config.scalping.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.scalping.BASE_POWER+Spellbound.config.scalping.POWER_RANGE,Spellbound.config.scalping.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.scalping.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
     
     @Override
@@ -35,7 +45,7 @@ public class ScalpingEnchantment extends SBEnchantment{
     @Override
     public int getSoftLevelCap(){return Spellbound.config.scalping.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.scalping.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.scalping.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.scalping.IS_FOR_SALE;}
 
@@ -47,7 +57,7 @@ public class ScalpingEnchantment extends SBEnchantment{
         ResourceKey<LootTable> lootTableKey = victim.getLootTable();
         LootTable lootTable = victim.level().getServer().reloadableRegistries().getLootTable(lootTableKey);
         LootParams.Builder builder = new LootParams.Builder((ServerLevel) victim.level())
-                .withParameter(LootContextParams.KILLER_ENTITY,attacker)
+                .withParameter(LootContextParams.ATTACKING_ENTITY,attacker)
                 .withParameter(LootContextParams.ORIGIN,attacker.position())
                 .withParameter(LootContextParams.THIS_ENTITY,victim)
                 .withParameter(LootContextParams.DAMAGE_SOURCE,source);

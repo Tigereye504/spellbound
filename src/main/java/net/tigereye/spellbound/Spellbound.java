@@ -6,6 +6,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.server.packs.PackType;
 import net.tigereye.spellbound.config.SBConfig;
+import net.tigereye.spellbound.util.SBEnchantmentConfig;
 import net.tigereye.spellbound.data.Chilled.ChilledManager;
 import net.tigereye.spellbound.data.Prospector.ProspectorManager;
 import net.tigereye.spellbound.data.SunkenTreasure.SunkenTreasureManager;
@@ -24,6 +25,7 @@ public class Spellbound implements ModInitializer{
     public void onInitialize() {
         AutoConfig.register(SBConfig.class, GsonConfigSerializer::new);
         config = AutoConfig.getConfigHolder(SBConfig.class).getConfig();
+        SBEnchantmentConfig.register(AutoConfig.getConfigHolder(SBConfig.class));
 
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new ProspectorManager());
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new SunkenTreasureManager());

@@ -1,9 +1,12 @@
 package net.tigereye.spellbound.registration;
 
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.tigereye.spellbound.Spellbound;
 import net.tigereye.spellbound.enchantments.SBEnchantment;
 import net.tigereye.spellbound.enchantments.damage.*;
@@ -37,12 +40,16 @@ import net.tigereye.spellbound.enchantments.utility.tool.ChilledEnchantment;
 import net.tigereye.spellbound.enchantments.utility.tool.UniversalEnchantment;
 import net.tigereye.spellbound.util.SBEnchantmentHelper;
 
-import java.util.ArrayList;
-import java.util.List;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.*;
 
 public class SBEnchantments {
 
-    public static List<SBEnchantment> SBEnchantmentList = new ArrayList<>();
+    public static final List<SBEnchantment> SBEnchantmentList = new ArrayList<>();
+    public static final Map<ResourceKey<Enchantment>, SBEnchantment> BY_KEY = new HashMap<>();
+    /** The Spellbound category tags (data/spellbound/tags/enchantment) each enchantment belongs to. */
+    public static final Map<SBEnchantment, List<TagKey<Enchantment>>> CATEGORIES = new LinkedHashMap<>();
 
     public static final SBEnchantment ACCELERATION = new AccelerationEnchantment();
     public static final SBEnchantment AIRLINE = new AirlineEnchantment();
@@ -95,61 +102,82 @@ public class SBEnchantments {
     public static final SBEnchantment WIDENED = new WidenedEnchantment();
 
     public static void register(){
-        register("acceleration", ACCELERATION);
-        register("airline", AIRLINE);
-        register("attractive", ATTRACTIVE);
-        register("buffered", BUFFERED);
-        register("cave_in", CAVE_IN);
-        register("chilled", CHILLED);
-        register("death_wish", DEATH_WISH);
-        register("demolition", DEMOLITION);
-        register("despoiling", DESPOILING);
-        register("dullness", DULLNESS);
-        register("goldskin", GOLDSKIN);
-        register("fisher_of_men", FISHER_OF_MEN);
-        register("flesh_wound", FLESH_WOUND);
-        register("grace", GRACE);
-        register("hearty", HEARTY);
-        register("hover", HOVER);
-        register("impersonal", IMPERSONAL);
-        register("jousting", JOUSTING);
-        register("last_gasp", LAST_GASP);
-        register("launching", LAUNCHING);
-        register("legacy", LEGACY);
-        register("metabolising", METABOLISING);
-        register("mounted", MOUNTED);
-        register("outburst", OUTBURST);
-        register("pestilence", PESTILENCE);
-        register("phase_leap", PHASE_LEAP);
-        register("phase_strafe", PHASE_STRAFE);
-        register("photosynthetic", PHOTOSYNTHETIC);
-        register("pinata", PINATA);
-        register("priming", PRIMING);
-        register("prospector", PROSPECTOR);
-        register("rampage", RAMPAGE);
-        register("red_alert", RED_ALERT);
-        register("repulsive", REPULSIVE);
-        register("resurfacing", RESURFACING);
-        register("rock_collecting", ROCK_COLLECTING);
-        register("saturated", SATURATED);
-        register("scalping", SCALPING);
-        register("selfish", SELFISH);
-        register("skotosynthetic", SKOTOSYNTHETIC);
-        register("spikes", SPIKES);
-        register("storied", STORIED);
-        register("sunken_treasure", SUNKEN_TREASURE);
-        register("tethering", TETHERING);
-        register("trophy_collecting", TROPHY_COLLECTING);
-        register("universal", UNIVERSAL);
-        register("vengeful", VENGEFUL);
-        register("warlike", WARLIKE);
-        register("widened", WIDENED);
+        register("acceleration", ACCELERATION, SBTags.EFFICIENCY_ENCHANTMENTS);
+        register("airline", AIRLINE, SBTags.UTILITY_ENCHANTMENTS);
+        register("attractive", ATTRACTIVE, SBTags.UTILITY_ENCHANTMENTS);
+        register("buffered", BUFFERED, SBTags.UNBREAKING_ENCHANTMENTS);
+        register("cave_in", CAVE_IN, SBTags.UTILITY_ENCHANTMENTS);
+        register("chilled", CHILLED, SBTags.UTILITY_ENCHANTMENTS);
+        register("death_wish", DEATH_WISH, SBTags.PROTECTION_ENCHANTMENTS);
+        register("demolition", DEMOLITION, SBTags.EFFICIENCY_ENCHANTMENTS);
+        register("despoiling", DESPOILING, SBTags.LOOTING_ENCHANTMENTS);
+        register("dullness", DULLNESS, SBTags.DAMAGE_ENCHANTMENTS);
+        register("goldskin", GOLDSKIN, SBTags.PROTECTION_ENCHANTMENTS);
+        register("fisher_of_men", FISHER_OF_MEN, SBTags.LURE_ENCHANTMENTS);
+        register("flesh_wound", FLESH_WOUND, SBTags.PROTECTION_ENCHANTMENTS);
+        register("grace", GRACE, SBTags.PROTECTION_ENCHANTMENTS);
+        register("hearty", HEARTY, SBTags.PROTECTION_ENCHANTMENTS);
+        register("hover", HOVER, SBTags.UTILITY_ENCHANTMENTS);
+        register("impersonal", IMPERSONAL, SBTags.UTILITY_ENCHANTMENTS);
+        register("jousting", JOUSTING, SBTags.DAMAGE_ENCHANTMENTS);
+        register("last_gasp", LAST_GASP, SBTags.PROTECTION_ENCHANTMENTS);
+        register("launching", LAUNCHING, SBTags.UTILITY_ENCHANTMENTS);
+        register("legacy", LEGACY, SBTags.REPAIR_ENCHANTMENTS);
+        register("metabolising", METABOLISING, SBTags.REPAIR_ENCHANTMENTS);
+        register("mounted", MOUNTED, SBTags.DAMAGE_ENCHANTMENTS);
+        register("outburst", OUTBURST, SBTags.RETALIATION_ENCHANTMENTS);
+        register("pestilence", PESTILENCE, SBTags.RETALIATION_ENCHANTMENTS);
+        register("phase_leap", PHASE_LEAP, SBTags.UTILITY_ENCHANTMENTS);
+        register("phase_strafe", PHASE_STRAFE, SBTags.UTILITY_ENCHANTMENTS);
+        register("photosynthetic", PHOTOSYNTHETIC, SBTags.REPAIR_ENCHANTMENTS);
+        register("pinata", PINATA, SBTags.LOOTING_ENCHANTMENTS);
+        register("priming", PRIMING, SBTags.DAMAGE_ENCHANTMENTS);
+        register("prospector", PROSPECTOR, SBTags.FORTUNE_ENCHANTMENTS);
+        register("rampage", RAMPAGE, SBTags.DAMAGE_ENCHANTMENTS);
+        register("red_alert", RED_ALERT, SBTags.PROTECTION_ENCHANTMENTS);
+        register("repulsive", REPULSIVE, SBTags.UTILITY_ENCHANTMENTS);
+        register("resurfacing", RESURFACING, SBTags.REPAIR_ENCHANTMENTS);
+        register("rock_collecting", ROCK_COLLECTING, SBTags.EFFICIENCY_ENCHANTMENTS);
+        register("saturated", SATURATED, SBTags.UNBREAKING_ENCHANTMENTS);
+        register("scalping", SCALPING, SBTags.LOOTING_ENCHANTMENTS);
+        register("selfish", SELFISH, SBTags.REPAIR_ENCHANTMENTS, SBTags.UNBREAKING_ENCHANTMENTS);
+        register("skotosynthetic", SKOTOSYNTHETIC, SBTags.REPAIR_ENCHANTMENTS);
+        register("spikes", SPIKES, SBTags.RETALIATION_ENCHANTMENTS);
+        register("storied", STORIED, SBTags.META_ENCHANTMENTS);
+        register("sunken_treasure", SUNKEN_TREASURE, SBTags.FORTUNE_ENCHANTMENTS);
+        register("tethering", TETHERING, SBTags.UTILITY_ENCHANTMENTS);
+        register("trophy_collecting", TROPHY_COLLECTING, SBTags.DAMAGE_ENCHANTMENTS);
+        register("universal", UNIVERSAL, SBTags.UTILITY_ENCHANTMENTS);
+        register("vengeful", VENGEFUL, SBTags.RETALIATION_ENCHANTMENTS);
+        register("warlike", WARLIKE, SBTags.UTILITY_ENCHANTMENTS);
+        register("widened", WIDENED, SBTags.EFFICIENCY_ENCHANTMENTS);
 
         EntitySleepEvents.START_SLEEPING.register(((entity, sleepingPos) -> SBEnchantmentHelper.onStartSleeping(entity)));
     }
 
-    public static void register(String name, SBEnchantment enchantment){
-        Registry.register(BuiltInRegistries.ENCHANTMENT,ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, name), enchantment);
+    @SafeVarargs
+    public static void register(String name, SBEnchantment enchantment, TagKey<Enchantment>... categories){
+        ResourceKey<Enchantment> key = ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, name));
+        enchantment.setKey(key);
+        BY_KEY.put(key, enchantment);
+        CATEGORIES.put(enchantment, List.of(categories));
         SBEnchantmentList.add(enchantment);
+    }
+
+    /** @return the Spellbound behaviour for this enchantment, or null if it isn't one of ours. */
+    public static @Nullable SBEnchantment get(Holder<Enchantment> enchantment){
+        return enchantment.unwrapKey().map(BY_KEY::get).orElse(null);
+    }
+
+    /**
+     * The exclusive set (incompatible enchantments) written into the enchantment's JSON.
+     * Enchantments in a single category share that category's set; others get their own.
+     */
+    public static TagKey<Enchantment> getExclusiveSet(SBEnchantment enchantment){
+        List<TagKey<Enchantment>> categories = CATEGORIES.get(enchantment);
+        if(categories.size() == 1 && enchantment != FISHER_OF_MEN){
+            return SBTags.exclusiveSet(categories.get(0).location().getPath());
+        }
+        return SBTags.exclusiveSet(enchantment.getKey().location().getPath());
     }
 }

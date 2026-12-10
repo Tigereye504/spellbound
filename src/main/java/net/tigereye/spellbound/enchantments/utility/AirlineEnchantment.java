@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.utility;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -17,21 +21,26 @@ import net.tigereye.spellbound.util.SpellboundUtil;
 public class AirlineEnchantment extends SBEnchantment{
 
     public AirlineEnchantment() {
-        super(definition(SBTags.RANGED_WEAPONS_ENCHANTABLE,
-            Spellbound.config.airline.WEIGHT, //enchantment weight
-            Spellbound.config.airline.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.airline.BASE_POWER,Spellbound.config.airline.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.airline.BASE_POWER+Spellbound.config.airline.POWER_RANGE,Spellbound.config.airline.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.airline.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(SBTags.RANGED_WEAPONS_ENCHANTABLE),
+                Spellbound.config.airline.WEIGHT, //enchantment weight
+                Spellbound.config.airline.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.airline.BASE_POWER,Spellbound.config.airline.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.airline.BASE_POWER+Spellbound.config.airline.POWER_RANGE,Spellbound.config.airline.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.airline.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.airline.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.airline.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.airline.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.airline.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.airline.IS_FOR_SALE;}
 

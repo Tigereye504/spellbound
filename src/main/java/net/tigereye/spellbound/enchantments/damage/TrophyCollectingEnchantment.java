@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.damage;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -31,14 +35,7 @@ public class TrophyCollectingEnchantment extends SBEnchantment{
     public static final String UNIQUE_TROPHY_COUNT_KEY = Spellbound.MODID+":unique_trophy_count";
 
     public TrophyCollectingEnchantment() {
-        super(definition(SBTags.ALL_WEAPONS_ENCHANTABLE, //enchantment targets: ALL weapons, both melee and ranged
-            Spellbound.config.trophyCollector.WEIGHT, //enchantment weight
-            Spellbound.config.trophyCollector.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.trophyCollector.BASE_POWER,Spellbound.config.trophyCollector.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.trophyCollector.BASE_POWER+Spellbound.config.trophyCollector.POWER_RANGE,Spellbound.config.trophyCollector.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.trophyCollector.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
         }
 
     @Override
@@ -46,7 +43,7 @@ public class TrophyCollectingEnchantment extends SBEnchantment{
     @Override
     public int getSoftLevelCap(){return Spellbound.config.trophyCollector.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.trophyCollector.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.trophyCollector.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.trophyCollector.IS_FOR_SALE;}
 
@@ -58,6 +55,18 @@ public class TrophyCollectingEnchantment extends SBEnchantment{
             EntityTrophyDamage = getEntityDamageBonus(getEntityTrophyCount((LivingEntity)defender, stack));
         }
         return UniqueTrophyDamage + EntityTrophyDamage;
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(SBTags.ALL_WEAPONS_ENCHANTABLE),
+                Spellbound.config.trophyCollector.WEIGHT, //enchantment weight
+                Spellbound.config.trophyCollector.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.trophyCollector.BASE_POWER,Spellbound.config.trophyCollector.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.trophyCollector.BASE_POWER+Spellbound.config.trophyCollector.POWER_RANGE,Spellbound.config.trophyCollector.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.trophyCollector.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
 
     @Override
@@ -123,7 +132,7 @@ public class TrophyCollectingEnchantment extends SBEnchantment{
     }
 
     private void writeLineInTooltip(List<Component> output, TrophyCollectionComponent.Entry entry, boolean isRanged){
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.of(entry.entityType(),':'));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.bySeparator(entry.entityType(),':'));
         output.add(Component.literal(
             entry.count() + " ")
             .append(Component.translatable(type.toString()))

@@ -1,5 +1,6 @@
 package net.tigereye.spellbound.networking;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -9,7 +10,7 @@ import net.tigereye.spellbound.Spellbound;
 public record TeleportRequestPayload (Vec3 destination) implements CustomPacketPayload{
     
     public static final StreamCodec<FriendlyByteBuf, TeleportRequestPayload> STREAM_CODEC = CustomPacketPayload.codec(TeleportRequestPayload::write, TeleportRequestPayload::new);
-    public static final CustomPacketPayload.Type<TeleportRequestPayload> TYPE = CustomPacketPayload.createType(Spellbound.MODID+":teleport_request");
+    public static final CustomPacketPayload.Type<TeleportRequestPayload> TYPE = new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Spellbound.MODID, "teleport_request"));
 
     public TeleportRequestPayload(FriendlyByteBuf buf) {
         this(new Vec3(buf.readDouble(),buf.readDouble(),buf.readDouble()));

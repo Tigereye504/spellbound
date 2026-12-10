@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.utility.leggings;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -16,14 +20,19 @@ import net.tigereye.spellbound.util.VectorUtil;
 public class PhaseLeapEnchantment extends SBEnchantment {
 
     public PhaseLeapEnchantment() {
-        super(definition(ItemTags.LEG_ARMOR_ENCHANTABLE,
-            Spellbound.config.phaseLeap.WEIGHT, //enchantment weight
-            Spellbound.config.phaseLeap.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.phaseLeap.BASE_POWER,Spellbound.config.phaseLeap.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.phaseLeap.BASE_POWER+Spellbound.config.phaseLeap.POWER_RANGE,Spellbound.config.phaseLeap.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.phaseLeap.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[] {EquipmentSlot.LEGS}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.LEG_ARMOR_ENCHANTABLE),
+                Spellbound.config.phaseLeap.WEIGHT, //enchantment weight
+                Spellbound.config.phaseLeap.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.phaseLeap.BASE_POWER,Spellbound.config.phaseLeap.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.phaseLeap.BASE_POWER+Spellbound.config.phaseLeap.POWER_RANGE,Spellbound.config.phaseLeap.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.phaseLeap.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.LEGS); //prefered slots
     }
 
     @Override
@@ -33,7 +42,7 @@ public class PhaseLeapEnchantment extends SBEnchantment {
     @Override
     public int getSoftLevelCap(){return Spellbound.config.phaseLeap.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.phaseLeap.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.phaseLeap.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.phaseLeap.IS_FOR_SALE;}
 

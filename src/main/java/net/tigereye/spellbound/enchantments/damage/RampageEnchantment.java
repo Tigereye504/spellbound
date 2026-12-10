@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.damage;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -16,14 +20,19 @@ import net.tigereye.spellbound.util.SpellboundUtil;
 public class RampageEnchantment extends SBEnchantment{
 
     public RampageEnchantment() {
-        super(definition(SBTags.ALL_WEAPONS_ENCHANTABLE, //enchantment targets: ALL weapons, both melee and ranged
-            Spellbound.config.rampage.WEIGHT, //enchantment weight
-            Spellbound.config.rampage.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.rampage.BASE_POWER,Spellbound.config.rampage.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.rampage.BASE_POWER+Spellbound.config.rampage.POWER_RANGE,Spellbound.config.rampage.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.rampage.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(SBTags.ALL_WEAPONS_ENCHANTABLE),
+                Spellbound.config.rampage.WEIGHT, //enchantment weight
+                Spellbound.config.rampage.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.rampage.BASE_POWER,Spellbound.config.rampage.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.rampage.BASE_POWER+Spellbound.config.rampage.POWER_RANGE,Spellbound.config.rampage.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.rampage.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
 
     @Override
@@ -31,7 +40,7 @@ public class RampageEnchantment extends SBEnchantment{
     @Override
     public int getSoftLevelCap(){return Spellbound.config.rampage.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.rampage.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.rampage.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.rampage.IS_FOR_SALE;}
 

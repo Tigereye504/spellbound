@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.mixins;
 
+import org.spongepowered.asm.mixin.Final;
+import net.minecraft.core.Holder;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.google.common.collect.Maps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -39,7 +43,7 @@ import java.util.UUID;
 public abstract class LivingEntityMixin extends Entity implements SpellboundLivingEntity {
 
     @Shadow protected float lastHurt;
-    @Shadow private final Map<MobEffect, MobEffectInstance> activeEffects = Maps.newHashMap();
+    @Shadow @Final private Map<Holder<MobEffect>, MobEffectInstance> activeEffects;
     @Unique
     private Vec3 SB_OldPos;
     @Unique
@@ -120,9 +124,10 @@ public abstract class LivingEntityMixin extends Entity implements SpellboundLivi
     //  Ljava/lang/Iterable;
     //  Lnet/minecraft/entity/damage/DamageSource;
     //)I
-    @ModifyVariable(at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getDamageProtection(Ljava/lang/Iterable;Lnet/minecraft/world/damagesource/DamageSource;)I"), ordinal = 0, method = "getDamageAfterMagicAbsorb")
-    public int spellboundLivingEntityApplyEnchantmentsToDamageMixin(int k, DamageSource source, float amount){
-        return SBEnchantmentHelper.getProtectionAmount(source,(LivingEntity)(Object)this,k,amount);
+    //1.21: protection is a float from getDamageProtection(ServerLevel, LivingEntity, DamageSource)
+    @ModifyExpressionValue(at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;getDamageProtection(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/damagesource/DamageSource;)F"), method = "getDamageAfterMagicAbsorb")
+    public float spellboundLivingEntityApplyEnchantmentsToDamageMixin(float protection, @Local(argsOnly = true) DamageSource source, @Local(argsOnly = true) float amount){
+        return SBEnchantmentHelper.getProtectionAmount(source,(LivingEntity)(Object)this,protection,amount);
     }
 
     @Inject(at = @At("HEAD"), method = "baseTick")
@@ -161,8 +166,8 @@ public abstract class LivingEntityMixin extends Entity implements SpellboundLivi
         SBStatusEffectHelper.onDeath(source,(LivingEntity) (Object) this);
     }
 
-    @Inject(method = "collectEquipmentChanges", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void spellboundLivingEntityOnEquipmentChange(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, Map<EquipmentSlot, ItemStack> changes, EquipmentSlot[] slots, int slotsSize, int slotIndex, EquipmentSlot equipmentSlot, ItemStack previousStack, ItemStack currentStack) {
+    @Inject(method = "collectEquipmentChanges", at = @At(value = "INVOKE", target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"))
+    private void spellboundLivingEntityOnEquipmentChange(CallbackInfoReturnable<Map<EquipmentSlot, ItemStack>> cir, @Local EquipmentSlot equipmentSlot, @Local(ordinal = 0) ItemStack previousStack, @Local(ordinal = 1) ItemStack currentStack) {
         SBEnchantmentHelper.onEquipmentChange((LivingEntity) (Object) this, equipmentSlot, previousStack, currentStack);
     }
 
@@ -180,7 +185,7 @@ public abstract class LivingEntityMixin extends Entity implements SpellboundLivi
 
     @Inject(at = @At("HEAD"), method = "updateEffectVisibility")
     public void spellboundLivingEntityUpdatePotionVisibilityMixin(CallbackInfo info){
-        this.entityData.set(SHIELDED, this.activeEffects.containsKey(SBStatusEffects.SHIELDED.value()));
+        this.entityData.set(SHIELDED, this.activeEffects.containsKey(SBStatusEffects.SHIELDED));
     }
 
     @Inject(at = @At(value = "RETURN"),method = "removeAllEffects")

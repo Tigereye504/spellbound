@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.unbreaking;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -13,27 +17,28 @@ import net.tigereye.spellbound.util.SpellboundUtil;
 public class SaturatedEnchantment extends SBEnchantment {
 
     public SaturatedEnchantment() {
-        super(definition(ItemTags.DURABILITY_ENCHANTABLE,
-            Spellbound.config.saturated.WEIGHT, //enchantment weight
-            Spellbound.config.saturated.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.saturated.BASE_POWER,Spellbound.config.saturated.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.saturated.BASE_POWER+Spellbound.config.saturated.POWER_RANGE,Spellbound.config.saturated.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.saturated.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            false); //can work outside of prefered slot
+        super(false); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.DURABILITY_ENCHANTABLE),
+                Spellbound.config.saturated.WEIGHT, //enchantment weight
+                Spellbound.config.saturated.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.saturated.BASE_POWER,Spellbound.config.saturated.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.saturated.BASE_POWER+Spellbound.config.saturated.POWER_RANGE,Spellbound.config.saturated.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.saturated.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.saturated.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.saturated.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.saturated.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.saturated.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.saturated.IS_FOR_SALE;}
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return super.canEnchant(stack);
-    }
 
     @Override
     public int beforeDurabilityLoss(int level, ItemStack stack, ServerPlayer entity, int loss){

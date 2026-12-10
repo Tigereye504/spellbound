@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.retaliation;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
@@ -18,27 +22,33 @@ public class OutburstEnchantment extends SBEnchantment {
     public static final String OUTBURST_RAGE_KEY = Spellbound.MODID+":rage";
 
     public OutburstEnchantment() {
-        super(definition(ItemTags.ARMOR_ENCHANTABLE, ItemTags.CHEST_ARMOR_ENCHANTABLE,
-            Spellbound.config.outburst.WEIGHT, //enchantment weight
-            Spellbound.config.outburst.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.outburst.BASE_POWER,Spellbound.config.outburst.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.outburst.BASE_POWER+Spellbound.config.outburst.POWER_RANGE,Spellbound.config.outburst.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.outburst.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[] {EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(ItemTags.ARMOR_ENCHANTABLE),
+                items.getOrThrow(ItemTags.CHEST_ARMOR_ENCHANTABLE),
+                Spellbound.config.outburst.WEIGHT, //enchantment weight
+                Spellbound.config.outburst.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.outburst.BASE_POWER,Spellbound.config.outburst.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.outburst.BASE_POWER+Spellbound.config.outburst.POWER_RANGE,Spellbound.config.outburst.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.outburst.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.ARMOR); //prefered slots
     }
     @Override
     public boolean isEnabled() {return Spellbound.config.outburst.ENABLED;}
     @Override
     public int getSoftLevelCap(){return Spellbound.config.outburst.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.outburst.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.outburst.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.outburst.IS_FOR_SALE;}
 
     @Override
     public float onPreArmorDefense(int level, ItemStack stack, DamageSource source, LivingEntity defender, float amount){
-        if(defender.getItemBySlot(LivingEntity.getEquipmentSlotForItem(stack)) != stack){
+        if(defender.getItemBySlot(defender.getEquipmentSlotForItem(stack)) != stack){
             return amount;
         }
         if(source.getEntity() == null){

@@ -1,5 +1,9 @@
 package net.tigereye.spellbound.enchantments.damage;
 
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -16,14 +20,19 @@ import net.tigereye.spellbound.util.SpellboundUtil;
 public class PrimingEnchantment extends SBEnchantment{
 
     public PrimingEnchantment() {
-        super(definition(SBTags.ALL_WEAPONS_ENCHANTABLE, //enchantment targets: ALL weapons, both melee and ranged
-            Spellbound.config.priming.WEIGHT, //enchantment weight
-            Spellbound.config.priming.HARD_CAP, //level cap
-            dynamicCost(Spellbound.config.priming.BASE_POWER,Spellbound.config.priming.POWER_PER_RANK), //minimum enchanting power to roll
-            dynamicCost(Spellbound.config.priming.BASE_POWER+Spellbound.config.priming.POWER_RANGE,Spellbound.config.priming.POWER_PER_RANK), //maximum enchanting power to roll
-            Spellbound.config.priming.ANVIL_COST, //level cost at anvil
-            new EquipmentSlot[]{EquipmentSlot.MAINHAND}), //prefered slots
-            true); //can work outside of prefered slot
+        super(true); //can work outside of prefered slot
+    }
+
+    @Override
+    public Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items) {
+        return Enchantment.definition(
+                items.getOrThrow(SBTags.ALL_WEAPONS_ENCHANTABLE),
+                Spellbound.config.priming.WEIGHT, //enchantment weight
+                Spellbound.config.priming.HARD_CAP, //level cap
+                Enchantment.dynamicCost(Spellbound.config.priming.BASE_POWER,Spellbound.config.priming.POWER_PER_RANK), //minimum enchanting power to roll
+                Enchantment.dynamicCost(Spellbound.config.priming.BASE_POWER+Spellbound.config.priming.POWER_RANGE,Spellbound.config.priming.POWER_PER_RANK), //maximum enchanting power to roll
+                Spellbound.config.priming.ANVIL_COST, //level cost at anvil
+                EquipmentSlotGroup.MAINHAND); //prefered slots
     }
 
 
@@ -32,7 +41,7 @@ public class PrimingEnchantment extends SBEnchantment{
     @Override
     public int getSoftLevelCap(){return Spellbound.config.priming.SOFT_CAP;}
     @Override
-    public boolean isTreasureOnly() {return Spellbound.config.priming.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.priming.IS_TREASURE;}
     @Override
     public boolean isTradeable(){return Spellbound.config.priming.IS_FOR_SALE;}
 

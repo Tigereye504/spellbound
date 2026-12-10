@@ -2,6 +2,11 @@ package net.tigereye.spellbound.enchantments;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
@@ -14,53 +19,56 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.tigereye.spellbound.Spellbound;
-import net.tigereye.spellbound.util.SBEnchantmentHelper;
 
 import java.util.List;
 
-public abstract class SBEnchantment extends Enchantment {
-    protected boolean REQUIRES_PREFERRED_SLOT;
+/**
+ * Behaviour for a Spellbound enchantment.
+ * <p>
+ * Since 1.21 enchantments are data-driven: the {@link Enchantment} itself is loaded from
+ * {@code data/spellbound/enchantment/<name>.json}. This class holds the Java-side hooks and is
+ * looked up from an enchantment's {@link ResourceKey} (see {@link net.tigereye.spellbound.registration.SBEnchantments}).
+ * {@link #getDefinition} is the source the enchantment JSON is generated from.
+ */
+public abstract class SBEnchantment {
+    protected final boolean REQUIRES_PREFERRED_SLOT;
+    private ResourceKey<Enchantment> key;
 
-    protected SBEnchantment(EnchantmentDefinition definition, boolean requiresPreferedSlot) {
-        super(definition);
+    protected SBEnchantment(boolean requiresPreferedSlot) {
         REQUIRES_PREFERRED_SLOT = requiresPreferedSlot;
     }
+
+    public ResourceKey<Enchantment> getKey() {return key;}
+
+    public void setKey(ResourceKey<Enchantment> key) {
+        if(this.key != null) throw new IllegalStateException("Key already set for " + this.key.location());
+        this.key = key;
+    }
+
+    /** Resolves this enchantment's registry entry. Requires a loaded world/registry. */
+    public Holder<Enchantment> getHolder(HolderLookup.Provider registries) {
+        return registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+    }
+
     public abstract boolean isEnabled();
     public abstract int getSoftLevelCap();
+    /** Supported items, weight, levels, costs and slots. Used to generate the enchantment JSON. */
+    public abstract Enchantment.EnchantmentDefinition getDefinition(HolderGetter<Item> items);
+
+    /** Treasure enchantments are excluded from the enchanting table, mob and trade equipment. */
+    public boolean isTreasure() {return false;}
+    public boolean isTradeable() {return isEnabled();}
+    /** Can appear in random loot (chests, fishing). */
+    public boolean isDiscoverable() {return isEnabled();}
 
     public int getPriority(){return 0;}
-
-    @Override
-    public int getMinCost(int level) {
-        int power = super.getMinCost(level);
-        if(level > getSoftLevelCap()) {
-            power += Spellbound.config.POWER_TO_EXCEED_SOFT_CAP;
-        }
-        return power;
-    }
-
-    @Override
-    public int getMaxCost(int level) {
-        int power = super.getMaxCost(level);
-        if(level > getSoftLevelCap()) {
-            power += Spellbound.config.POWER_TO_EXCEED_SOFT_CAP;
-        }
-        return power;
-    }
-
-    @Override
-    public int getMaxLevel() {
-        if(isEnabled()) return super.getMaxLevel();
-        else return 0;
-    }
 
     //triggers after unbreaking. Recieves remaining durability to be lost,
     //and return value determines how much will actually be lost.
@@ -185,6 +193,9 @@ public abstract class SBEnchantment extends Enchantment {
 
     public void onTargetDamaged(int level, ItemStack itemStack, LivingEntity user, Entity entity){}
 
+    //replaces vanilla's removed Enchantment#doPostAttack. Called for enchantments on the attacker's equipment after it damages a target.
+    public void doPostAttack(LivingEntity user, Entity target, int level){}
+
     public void onProjectileEntityHit(int level, ItemStack itemStack, AbstractArrow persistentProjectileEntity, Entity entity) {
     }
 
@@ -210,27 +221,6 @@ public abstract class SBEnchantment extends Enchantment {
 
     public boolean requiresPreferredSlot(){
         return REQUIRES_PREFERRED_SLOT;
-    }
-
-    @Override
-    public boolean canEnchant(ItemStack stack) {
-        return (super.canEnchant(stack) || stack.getItem() == Items.BOOK) && isEnabled();
-    }
-
-    @Override
-    public boolean isTradeable() {
-        return isEnabled();
-    }
-
-    @Override
-    public boolean isDiscoverable() {
-        return isEnabled();
-    }
-
-    @Override
-    public boolean checkCompatibility(Enchantment other) {
-        return super.checkCompatibility(other) && (SBEnchantmentHelper.areNotInSameCategory(this,other)
-                || Spellbound.config.DISABLE_INCOMPATIBILITY);
     }
 
     public void onGainExperienceAlways(Player player, int amount) {}

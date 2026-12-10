@@ -4,12 +4,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Tuple;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -38,7 +35,6 @@ import net.tigereye.spellbound.interfaces.SpellboundClientPlayerEntity;
 import net.tigereye.spellbound.interfaces.SpellboundPlayerEntity;
 import net.tigereye.spellbound.interfaces.SpellboundProjectileEntity;
 import net.tigereye.spellbound.registration.SBEnchantments;
-import net.tigereye.spellbound.registration.SBTags;
 import org.apache.commons.lang3.mutable.MutableFloat;
 import org.apache.commons.lang3.mutable.MutableInt;
 import org.jetbrains.annotations.NotNull;
@@ -53,8 +49,8 @@ public class SBEnchantmentHelper {
 
     //called after vanilla's getAttackDamage
     public static int beforeDurabilityLoss(ItemStack stack, ServerPlayer user, int loss){
-        if(Spellbound.config.STORIED_WORLD && !stack.isEnchanted()){
-            stack.enchant(SBEnchantments.STORIED, 1);
+        if(Spellbound.config.STORIED_WORLD && !stack.isEnchanted() && user != null){
+            stack.enchant(SBEnchantments.STORIED.getHolder(user.level().registryAccess()), 1);
         }
         MutableInt mutableInt = new MutableInt(loss);
         if(Spellbound.DEBUG){
@@ -178,7 +174,10 @@ public class SBEnchantmentHelper {
     }
 
     public static void onTargetDamaged(LivingEntity user, Entity defender){
-        SBEnchantmentHelper.forEachSpellboundEnchantment((enchantment, level, itemStack) -> enchantment.onTargetDamaged(level, itemStack, user, defender), user.getAllSlots());
+        SBEnchantmentHelper.forEachSpellboundEnchantment((enchantment, level, itemStack) -> {
+            enchantment.onTargetDamaged(level, itemStack, user, defender);
+            enchantment.doPostAttack(user, defender, level);
+        }, user.getAllSlots());
     }
 
     //called right after TridentEntity calls getdamage
@@ -201,7 +200,7 @@ public class SBEnchantmentHelper {
         List<SBEnchantment> checked = new LinkedList<>();
         SBEnchantmentHelper.forEachSpellboundEnchantment((enchantment, level, itemStack) -> {
             if(enchantment.requiresPreferredSlot()) {
-                if (entity.getItemBySlot(LivingEntity.getEquipmentSlotForItem(itemStack)) != itemStack) {
+                if (entity.getItemBySlot(entity.getEquipmentSlotForItem(itemStack)) != itemStack) {
                     return;
                 }
             }
@@ -227,9 +226,10 @@ public class SBEnchantmentHelper {
         return Math.round(mutableFloat.floatValue());
     }
 
-    public static int getProtectionAmount(DamageSource source, LivingEntity target, int k, float amount) {
+    public static float getProtectionAmount(DamageSource source, LivingEntity target, float k, float amount) {
         MutableFloat mutableFloat = new MutableFloat();
         forEachSpellboundEnchantment((enchantment, level, itemStack) -> mutableFloat.add(enchantment.getProtectionAmount(level, source, itemStack, target)), target.getArmorSlots());
+        //vanilla protection is a float since 1.21; Spellbound's total is still rounded as before
         return k + Math.round(mutableFloat.floatValue());
     }
 
@@ -272,7 +272,7 @@ public class SBEnchantmentHelper {
         List<SBEnchantment> checked = new LinkedList<>();
         SBEnchantmentHelper.forEachSpellboundEnchantment((enchantment, level, itemStack) -> {
             if(enchantment.requiresPreferredSlot()) {
-                if (entity.getItemBySlot(LivingEntity.getEquipmentSlotForItem(itemStack)) != itemStack) {
+                if (entity.getItemBySlot(entity.getEquipmentSlotForItem(itemStack)) != itemStack) {
                     return;
                 }
             }
@@ -288,7 +288,7 @@ public class SBEnchantmentHelper {
         List<SBEnchantment> checked = new LinkedList<>();
         SBEnchantmentHelper.forEachSpellboundEnchantment((enchantment, level, itemStack) -> {
             if(enchantment.requiresPreferredSlot()) {
-                if (entity.getItemBySlot(LivingEntity.getEquipmentSlotForItem(itemStack)) != itemStack) {
+                if (entity.getItemBySlot(entity.getEquipmentSlotForItem(itemStack)) != itemStack) {
                     return;
                 }
             }
@@ -327,7 +327,7 @@ public class SBEnchantmentHelper {
         AtomicBoolean saved = new AtomicBoolean(false);
         forEachSpellboundEnchantment((enchantment, level, itemStack) -> {
             if(enchantment.requiresPreferredSlot()) {
-                if (entity.getItemBySlot(LivingEntity.getEquipmentSlotForItem(itemStack)) != itemStack) {
+                if (entity.getItemBySlot(entity.getEquipmentSlotForItem(itemStack)) != itemStack) {
                     return;
                 }
             }
@@ -426,8 +426,9 @@ public class SBEnchantmentHelper {
             ItemEnchantments enchantments = stack.getEnchantments();
             ArrayList<Tuple<SBEnchantment,Integer>> enchantmentsList = new ArrayList<>();
             enchantments.entrySet().forEach((entry) -> {
-                if(entry.getKey().value() instanceof SBEnchantment sbEnchantment) {
-                        enchantmentsList.add(new Tuple<>(sbEnchantment,entry.getIntValue()));
+                SBEnchantment sbEnchantment = SBEnchantments.get(entry.getKey());
+                if(sbEnchantment != null) {
+                    enchantmentsList.add(new Tuple<>(sbEnchantment,entry.getIntValue()));
                 }
             });
             enchantmentsList.sort((o1, o2) -> -Integer.compare(o1.getA().getPriority(), o2.getA().getPriority()));
@@ -440,7 +441,7 @@ public class SBEnchantmentHelper {
         }
     }
 
-    public static int getSpellboundEnchantmentAmount(Iterable<ItemStack> equipment, Enchantment target) {
+    public static int getSpellboundEnchantmentAmount(Iterable<ItemStack> equipment, SBEnchantment target) {
         MutableInt mutableInt = new MutableInt();
         forEachSpellboundEnchantment((enchantment, level, itemStack) -> {
             if(enchantment == target) {
@@ -450,11 +451,11 @@ public class SBEnchantmentHelper {
         return mutableInt.intValue();
     }
 
-    public static int getSpellboundEnchantmentAmountCorrectlyWorn(Enchantment target, LivingEntity entity) {
+    public static int getSpellboundEnchantmentAmountCorrectlyWorn(SBEnchantment target, LivingEntity entity) {
         return getSpellboundEnchantmentAmountCorrectlyWorn(entity.getAllSlots(),target,entity);
     }
 
-    public static int getSpellboundEnchantmentAmountCorrectlyWorn(Iterable<ItemStack> equipment, Enchantment target, LivingEntity entity) {
+    public static int getSpellboundEnchantmentAmountCorrectlyWorn(Iterable<ItemStack> equipment, SBEnchantment target, LivingEntity entity) {
         MutableInt mutableInt = new MutableInt();
         forEachSpellboundEnchantment((enchantment, level, itemStack) -> {
             if(enchantment == target && isEquipmentCorrectlyWorn(itemStack,entity)) {
@@ -465,10 +466,10 @@ public class SBEnchantmentHelper {
     }
 
     public static boolean isEquipmentCorrectlyWorn(ItemStack itemStack, LivingEntity entity){
-        return entity.getItemBySlot(LivingEntity.getEquipmentSlotForItem(itemStack)) == itemStack;
+        return entity.getItemBySlot(entity.getEquipmentSlotForItem(itemStack)) == itemStack;
     }
 
-    public static int countSpellboundEnchantmentInstances(Iterable<ItemStack> equipment, Enchantment target) {
+    public static int countSpellboundEnchantmentInstances(Iterable<ItemStack> equipment, SBEnchantment target) {
         MutableInt mutableInt = new MutableInt();
         forEachSpellboundEnchantment((enchantment, level, itemStack) -> {
             if(enchantment == target) {
@@ -477,7 +478,7 @@ public class SBEnchantmentHelper {
         }, equipment);
         return mutableInt.intValue();
     }
-    public static int countSpellboundEnchantmentInstancesCorrectlyWorn(Iterable<ItemStack> equipment, Enchantment target,LivingEntity entity) {
+    public static int countSpellboundEnchantmentInstancesCorrectlyWorn(Iterable<ItemStack> equipment, SBEnchantment target,LivingEntity entity) {
         MutableInt mutableInt = new MutableInt();
         forEachSpellboundEnchantment((enchantment, level, itemStack) -> {
             if(enchantment == target &&
@@ -490,7 +491,7 @@ public class SBEnchantmentHelper {
 
     public static boolean doesPassPreferenceRequirement(SBEnchantment enchantment, ItemStack itemStack, LivingEntity entity){
         if(enchantment.requiresPreferredSlot()) {
-            return entity.getItemBySlot(LivingEntity.getEquipmentSlotForItem(itemStack)) == itemStack;
+            return entity.getItemBySlot(entity.getEquipmentSlotForItem(itemStack)) == itemStack;
         }
         return true;
     }
@@ -510,42 +511,15 @@ public class SBEnchantmentHelper {
         return equipment;
     }
 
-    //This checks if the given enchantments are in the same enchantment tags and so are incompatible
-    //if either enchantment is not registered, return true to assume they are compatible.
-    //if any tag contains both enchantments, return false
-    //if a tag contains the first and the tag's parents are incompatible with the second, return false.
-    //      this is to improve support for other enchantment mods that haven't added spellbound enchantment tags.
-    //if all tags are checked and passed, return true.
-    public static boolean areNotInSameCategory(SBEnchantment first, Enchantment second) {
-        Holder<Enchantment> firstEntry = getEnchantmentRegistryKey(first);
-        Holder<Enchantment> secondEntry = getEnchantmentRegistryKey(second);
-        if(firstEntry == null || secondEntry == null){
-            return true;
-        }
-        for (TagKey<Enchantment> category : SBTags.ENCHANTMENT_CATEGORIES) {
-            if(firstEntry.is(category) && secondEntry.is(category)){
-                return false;
-            }
-            else if (SBTags.CATEGORY_PARENTS.containsKey(category) &&
-                    firstEntry.is(category) &&
-                    !(secondEntry instanceof SBEnchantment)){
-                for (Enchantment parent : SBTags.CATEGORY_PARENTS.get(category)) {
-                    if(!(second.isCompatibleWith(parent))){
-                        return false;
-                    }
-                }
+    /** @return the level of the given Spellbound enchantment on the stack, or 0. Needs no registry access. */
+    public static int getLevel(SBEnchantment target, ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return 0;
+        for (Object2IntMap.Entry<Holder<Enchantment>> entry : stack.getEnchantments().entrySet()) {
+            if (entry.getKey().is(target.getKey())) {
+                return entry.getIntValue();
             }
         }
-        return true;
-    }
-
-    private static Holder<Enchantment> getEnchantmentRegistryKey(Enchantment enchantment){
-        ResourceKey<Enchantment> key;
-        Optional<ResourceKey<Enchantment>> optional = BuiltInRegistries.ENCHANTMENT.getResourceKey(enchantment);
-        if(optional.isPresent()) {key = optional.get();}
-        else {return null;}
-        Optional<Holder.Reference<Enchantment>> optional2 = BuiltInRegistries.ENCHANTMENT.getHolder(key);
-        return optional2.orElse(null);
+        return 0;
     }
 
     public static void runIterationOnItem(EnchantmentVisitor consumer, ItemStack itemStack) {
