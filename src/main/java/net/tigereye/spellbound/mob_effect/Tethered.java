@@ -53,9 +53,9 @@ public class Tethered extends SBStatusEffect{
                 float driftX = (entity.getRandom().nextFloat() - .5f) * .15f;
                 float driftY = (entity.getRandom().nextFloat() - .5f) * .15f;
                 float driftZ = (entity.getRandom().nextFloat() - .5f) * .15f;
-                entity.level().addParticle(ParticleTypes.ELECTRIC_SPARK,
+                sLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                         modifiedPosition.x+driftX, modifiedPosition.y+driftY, modifiedPosition.z+driftZ,
-                        0, 0, 0);
+                        1, 0, 0, 0, 0);
             }
         }
         return true;

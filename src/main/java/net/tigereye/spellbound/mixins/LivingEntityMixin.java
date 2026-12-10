@@ -183,7 +183,7 @@ public abstract class LivingEntityMixin extends Entity implements SpellboundLivi
         builder.define(LAST_TETHER, Optional.empty());
     }
 
-    @Inject(at = @At("HEAD"), method = "updateEffectVisibility")
+    @Inject(at = @At("HEAD"), method = "updateInvisibilityStatus")
     public void spellboundLivingEntityUpdatePotionVisibilityMixin(CallbackInfo info){
         this.entityData.set(SHIELDED, this.activeEffects.containsKey(SBStatusEffects.SHIELDED));
     }
