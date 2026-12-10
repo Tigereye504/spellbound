@@ -46,7 +46,7 @@ public class Tethered extends SBStatusEffect{
             }
 
             //draw particles between entity and anchor
-            int sparks = entity.getRandom().nextInt(Math.min(20,Math.max(3,(int)(pullVector.lengthSqr()/5))));
+            int sparks = entity.getRandom().nextInt(Math.clamp((int) (pullVector.lengthSqr() / 5), 3, 20));
             Vec3 basePosition = entity.position();
             for (int i = 0; i < sparks; i++) {
                 Vec3 modifiedPosition = basePosition.add(pullVector.scale(entity.getRandom().nextFloat()));

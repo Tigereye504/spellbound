@@ -1,10 +1,12 @@
 Minor Bugs:
 Crate interaction with Silk Touch removed for now.
+Missing particle effects from Tethered status
 
 Improvements:
 Flesh wound feels... off currently. Maybe instead of taking all absorption away at once, Bravados instead should serve as a slow absorption decay?
 Shielded feels off with one high-level instance. consider implementing layered shield recovery system.
-Change Outburst to be more like Vengeful
+Change Outburst to be more like Vengeful.
 Total Last Gasp Rework. Massively buff.
 
+Additions:
 Add Enlightened: On block break in darkness, create 'glowing air' block
