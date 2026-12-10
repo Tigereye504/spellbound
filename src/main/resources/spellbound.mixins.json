@@ -14,6 +14,7 @@
     "ItemStackMixin",
     "LivingEntityMixin",
     "LocalDifficultyMixin",
+    "LootTableMixin",
     "MobEntityMixin",
     "PersistentProjectileEntityMixin",
     "PlayerEntityMixin",

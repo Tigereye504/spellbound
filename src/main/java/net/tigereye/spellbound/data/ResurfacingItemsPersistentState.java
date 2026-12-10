@@ -14,8 +14,9 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
-import net.tigereye.modifydropsapi.api.GenerateLootCallbackAddLoot;
 import net.tigereye.spellbound.Spellbound;
+import net.tigereye.spellbound.util.SBLootEvents;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -28,7 +29,7 @@ public class ResurfacingItemsPersistentState extends SavedData {
     private final List<ItemStack> resurfacingQueue = new LinkedList<>();
 
     public static SavedData.Factory<ResurfacingItemsPersistentState> factory() {
-      return new SavedData.Factory<ResurfacingItemsPersistentState>(ResurfacingItemsPersistentState::new, ResurfacingItemsPersistentState::load, DataFixTypes.SAVED_DATA_FORCED_CHUNKS);
+      return new SavedData.Factory<>(ResurfacingItemsPersistentState::new, ResurfacingItemsPersistentState::load, DataFixTypes.SAVED_DATA_FORCED_CHUNKS);
     }
 
     public boolean canResurfaceItem(){
@@ -48,7 +49,7 @@ public class ResurfacingItemsPersistentState extends SavedData {
             Spellbound.LOGGER.info(resurfacingQueue.size()+" items are waiting to resurface before pop.");
         }
         setDirty();
-        return canResurfaceItem() ? resurfacingQueue.remove(0) : null;
+        return canResurfaceItem() ? resurfacingQueue.removeFirst() : null;
     }
 
     public List<ItemStack> PopMultipleWithChance(int count, float chance, RandomSource random){
@@ -65,7 +66,7 @@ public class ResurfacingItemsPersistentState extends SavedData {
         return output;
     }
     @Override
-    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
+    public @NotNull CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
         ListTag nbtList = new ListTag();
         for (ItemStack stack : resurfacingQueue) {
             nbtList.add(stack.save(provider));
@@ -78,7 +79,7 @@ public class ResurfacingItemsPersistentState extends SavedData {
         if(compoundTag.contains(RESURFACING_ITEMS_LIST_KEY)){
             ListTag chunkList = compoundTag.getList(RESURFACING_ITEMS_LIST_KEY, Tag.TAG_COMPOUND);
             for (Tag element:chunkList) {
-                ItemStack.parse(provider,element).ifPresent((stack) -> ripState.resurfacingQueue.add(stack));
+                ItemStack.parse(provider,element).ifPresent(ripState.resurfacingQueue::add);
             }
         }
         return ripState;
@@ -92,7 +93,7 @@ public class ResurfacingItemsPersistentState extends SavedData {
     }
 
     public static void registerResurfacingInChest(){
-        GenerateLootCallbackAddLoot.EVENT.register((type, lootContext) -> {
+        SBLootEvents.ADD_LOOT.register((type, lootContext) -> {
             List<ItemStack> loot = new ArrayList<>();
             if(type == LootContextParamSets.CHEST){
                 Entity entity = lootContext.getParamOrNull(LootContextParams.THIS_ENTITY);
