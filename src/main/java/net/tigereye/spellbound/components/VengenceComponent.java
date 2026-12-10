@@ -11,7 +11,7 @@ import net.minecraft.network.codec.StreamCodec;
 
 public record VengenceComponent(List<Entry> grudges) {
     
-   public static final TrophyCollectionComponent EMPTY = new TrophyCollectionComponent(List.of());
+   public static final VengenceComponent EMPTY = new VengenceComponent(List.of());
    public static final Codec<VengenceComponent> CODEC;
    public static final StreamCodec<RegistryFriendlyByteBuf, VengenceComponent> STREAM_CODEC;
 
@@ -27,18 +27,17 @@ public record VengenceComponent(List<Entry> grudges) {
     }
 
     public VengenceComponent withAddedGrudge(String UUID, float injury){
-        List<Entry> copy = List.of();
+        List<Entry> copy = new ArrayList<>();
         boolean hasGrudgeAlready = false;
-        //this isn't gonna work, need to remove the old entry
         for(Entry entry : grudges){
-            if(entry.UUID == UUID){
+            if(entry.UUID.equals(UUID)){
                 copy.add(new Entry(entry.UUID,entry.injury + injury));
                 hasGrudgeAlready = true;
             }
             else{
                 copy.add(entry);
             }
-        };
+        }
         if(!hasGrudgeAlready){
             copy.add(new Entry(UUID, injury));
         }
@@ -46,12 +45,12 @@ public record VengenceComponent(List<Entry> grudges) {
     }
 
     public VengenceComponent withRemovedGrudge(String UUID){
-        List<Entry> copy = List.of();
+        List<Entry> copy = new ArrayList<>();
         for(Entry entry : grudges){
-            if(entry.UUID != UUID){
+            if(!entry.UUID.equals(UUID)){
                 copy.add(entry);
             }
-        };
+        }
         return new VengenceComponent(copy);
     }
 

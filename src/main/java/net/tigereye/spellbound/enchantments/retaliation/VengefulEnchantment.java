@@ -51,13 +51,13 @@ public class VengefulEnchantment extends SBEnchantment {
                 EquipmentSlotGroup.ARMOR); //prefered slots
     }
     @Override
-    public boolean isEnabled() {return Spellbound.config.spikes.ENABLED;}
+    public boolean isEnabled() {return Spellbound.config.vengeful.ENABLED;}
     @Override
-    public int getSoftLevelCap(){return Spellbound.config.spikes.SOFT_CAP;}
+    public int getSoftLevelCap(){return Spellbound.config.vengeful.SOFT_CAP;}
     @Override
-    public boolean isTreasure() {return Spellbound.config.spikes.IS_TREASURE;}
+    public boolean isTreasure() {return Spellbound.config.vengeful.IS_TREASURE;}
     @Override
-    public boolean isTradeable(){return Spellbound.config.spikes.IS_FOR_SALE;}
+    public boolean isTradeable(){return Spellbound.config.vengeful.IS_FOR_SALE;}
 
     public void onTickWhileEquipped(int level, ItemStack stack, LivingEntity entity){
         //if time from last injury exceeded retention duration, clear the list
@@ -74,8 +74,10 @@ public class VengefulEnchantment extends SBEnchantment {
         //If damage was from an attacker, save the attacker and accumulate damage taken from that entity
         Entity attacker = source.getEntity();
         if(attacker != null){
-            VengenceComponent vengenceComponent = stack.getOrDefault(SBComponents.VENGEFUL_GRUDGES, VengenceComponent.ofGrudge(attacker.getStringUUID(), amount));
-            stack.set(SBComponents.VENGEFUL_GRUDGES, vengenceComponent);
+            VengenceComponent current = stack.get(SBComponents.VENGEFUL_GRUDGES);
+            stack.set(SBComponents.VENGEFUL_GRUDGES, current == null
+                    ? VengenceComponent.ofGrudge(attacker.getStringUUID(), amount)
+                    : current.withAddedGrudge(attacker.getStringUUID(), amount));
         }
     }
 
