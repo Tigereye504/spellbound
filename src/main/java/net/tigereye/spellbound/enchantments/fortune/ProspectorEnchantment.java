@@ -55,9 +55,6 @@ public class ProspectorEnchantment extends SBEnchantment {
     public boolean isTradeable(){return Spellbound.config.prospector.IS_FOR_SALE;}
     @Override
     public void onBreakBlock(int level, ItemStack stack, Level world, BlockPos pos, BlockState state, Player player) {
-        if(world.isClientSide()){
-            return;
-        }
         if(state.getBlock().defaultDestroyTime() == 0){
             return;
         }

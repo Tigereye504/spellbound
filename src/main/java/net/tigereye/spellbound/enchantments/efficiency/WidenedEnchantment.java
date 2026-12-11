@@ -269,6 +269,7 @@ public class WidenedEnchantment extends SBEnchantment {
             BlockState blockState = world.getBlockState(blockPos);
             Block block = blockState.getBlock();
             if (blockState.isAir()) continue; //shouldn't be needed due to validation step, but not a bad idea even so.
+            SBEnchantmentHelper.onBreakBlock(block,world,blockPos,blockState,player);
             world.getProfiler().push("explosion_blocks");
             if (world instanceof ServerLevel) {
                 BlockEntity blockEntity = blockState.hasBlockEntity() ? world.getBlockEntity(blockPos) : null;
@@ -276,7 +277,6 @@ public class WidenedEnchantment extends SBEnchantment {
             }
             world.setBlock(blockPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             world.getProfiler().pop();
-            SBEnchantmentHelper.onBreakBlock(block,world,blockPos,blockState,player);
         }
     }
 

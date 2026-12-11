@@ -31,3 +31,5 @@ run/
 # AI
 .ai-dlc/
 aidlc-docs/
+# fabric datagen cache
+src/main/generated/.cache/

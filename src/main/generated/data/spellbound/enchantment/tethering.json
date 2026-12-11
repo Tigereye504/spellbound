@@ -1,5 +1,5 @@
 {
-  "anvil_cost": 4,
+  "anvil_cost": 2,
   "description": {
     "translate": "enchantment.spellbound.tethering"
   },
@@ -8,7 +8,7 @@
     "base": 65,
     "per_level_above_first": 10
   },
-  "max_level": 5,
+  "max_level": 3,
   "min_cost": {
     "base": 15,
     "per_level_above_first": 10
@@ -18,5 +18,5 @@
     "mainhand"
   ],
   "supported_items": "#minecraft:enchantable/weapon",
-  "weight": 2
+  "weight": 5
 }

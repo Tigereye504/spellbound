@@ -2,11 +2,11 @@
 
 **Empower and expand your arsenal with 49 new enchantments** for weapons, tools, armor, fishing rods and anything with durability — plus new status effects, collectible rewards, and treasure crates fished up from the deep.
 
-Spellbound is a Fabric mod for **Minecraft 1.20.6**.
+Spellbound is a Fabric mod for **Minecraft 1.21.1**.
 
 ## Requirements
 
-- Minecraft 1.20.6
+- Minecraft 1.21.1
 - [Fabric Loader](https://fabricmc.net/use/) 0.15 or newer
 - [Fabric API](https://modrinth.com/mod/fabric-api)
 - [Cloth Config](https://modrinth.com/mod/cloth-config)

@@ -5,13 +5,13 @@
   },
   "exclusive_set": "#spellbound:exclusive_set/utility",
   "max_cost": {
-    "base": 65,
-    "per_level_above_first": 10
+    "base": 55,
+    "per_level_above_first": 20
   },
-  "max_level": 5,
+  "max_level": 2,
   "min_cost": {
-    "base": 15,
-    "per_level_above_first": 10
+    "base": 5,
+    "per_level_above_first": 20
   },
   "slots": [
     "mainhand"
