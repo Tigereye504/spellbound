@@ -194,6 +194,10 @@ Settings are stored in `config/spellbound.json` and can be edited in-game throug
 - Spellbound adds its enchantments to the common `c:` tags (`weapon_damage_enhancement`, `entity_defense_enhancement`, `entity_movement_enhancement`, `fortune`), so other mods can recognise them.
 - If Lava Java is installed, Spellbound adds three new flavors (*Bubbly*, *Very Bubbly* and *Extra Bubbly*) that give the Shielded effect.
 
+## AI Disclosure
+
+AI is used to speed up versioning and debugging. It is not used to create content nor ingame assets.
+
 ## Building
 
 ```bash
